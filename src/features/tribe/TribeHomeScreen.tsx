@@ -5,11 +5,11 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { LoadError } from '@/components/LoadError';
-import { ClanCard, ClanCardSkeleton, RequestCard } from '@/features/clan/ClanCard';
+import { ClanCard, ClanCardSkeleton, OwnClanCard, RequestCard } from '@/features/clan/ClanCard';
 import { useClans } from '@/features/clan/ClansProvider';
 import { filters, type FilterId } from '@/features/clan/filters';
 import { JoinClanSheet } from '@/features/clan/JoinClanSheet';
-import type { Clan } from '@/features/clan/types';
+import { isUnderReview, type Clan } from '@/features/clan/types';
 import { MembershipSheet } from './MembershipSheet';
 import styles from './TribeHomeScreen.module.css';
 import { useTribes } from './TribesProvider';
@@ -38,6 +38,7 @@ const TABS = [
 
 function TribeHome({ tribe }: { tribe: Tribe }) {
   const { busyIds, save } = useMembership();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [sheet, setSheet] = useState<'switcher' | 'leave' | null>(null);
   const name = displayName(tribe);
@@ -90,11 +91,13 @@ function TribeHome({ tribe }: { tribe: Tribe }) {
         <Clans tribe={tribe} tab={tab} />
       </div>
 
-      {/* "Create clan" sits beside this in the design. Add it with the create flow (Figma 21645:92885). */}
       {tab !== 'requests' && (
         <div className={styles.actions} data-bottom-bar>
           <Button variant="danger-outline" onClick={() => setSheet('leave')}>
             Leave tribe
+          </Button>
+          <Button variant="primary" onClick={() => navigate(`/tribes/${tribe.id}/create`)}>
+            Create clan
           </Button>
         </div>
       )}
@@ -124,14 +127,16 @@ function Clans({ tribe, tab }: { tribe: Tribe; tab: (typeof TABS)[number]['id'] 
   const inTribe = clans.filter((clan) => clan.tribeId === tribe.id);
   const mine = inTribe.filter((clan) => memberships[clan.id]?.status === 'member');
   const requested = inTribe.filter((clan) => memberships[clan.id]?.requestedOn);
-  const shown = { all: filters[filter].apply(inTribe), mine, requests: requested }[tab];
+  // Only its chief sees a clan until the Admin approves it.
+  const live = inTribe.filter((clan) => !isUnderReview(clan));
+  const shown = { all: filters[filter].apply(live), mine, requests: requested }[tab];
   const open = (clan: Clan) => (memberships[clan.id] ? navigate(`/clans/${clan.id}`) : setJoining(clan));
 
   if (status === 'ready' && shown.length === 0) {
     return tab === 'requests' ? (
       <EmptyState title="No join requests yet" text="Requests you send to join a Clan will show up here." />
     ) : (
-      <EmptyState title="No Clans here yet" text="There are no Clans here yet. Check back soon." />
+      <EmptyState title="No Clans here yet" text="There are no Clans here yet. Check back soon or be the first to create one." />
     );
   }
 
@@ -157,6 +162,8 @@ function Clans({ tribe, tab }: { tribe: Tribe; tab: (typeof TABS)[number]['id'] 
               <li key={clan.id}>
                 {tab === 'requests' ? (
                   <RequestCard clan={clan} membership={memberships[clan.id]} onSelect={() => open(clan)} />
+                ) : tab === 'mine' && clan.submittedAt ? (
+                  <OwnClanCard clan={clan} submittedAt={clan.submittedAt} onSelect={() => open(clan)} />
                 ) : (
                   <ClanCard clan={clan} onSelect={() => open(clan)} />
                 )}

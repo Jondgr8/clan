@@ -9,11 +9,11 @@ import { LoadError } from '@/components/LoadError';
 import { useToast } from '@/components/Toast';
 import { useTribes } from '@/features/tribe/TribesProvider';
 import { displayName } from '@/features/tribe/types';
-import { longDate } from '@/lib/format';
+import { longDate, plural } from '@/lib/format';
 import styles from './ClanScreen.module.css';
 import { useClans } from './ClansProvider';
 import { JoinClanSheet } from './JoinClanSheet';
-import { ACCESS_LABEL, needsApproval, type Clan } from './types';
+import { ACCESS_LABEL, isUnderReview, needsApproval, type Clan } from './types';
 
 /** Figma 23171:33297 (details), 23149:96416, 23171:33214 and 23172:33456 (needs approval). */
 export function ClanScreen() {
@@ -53,7 +53,7 @@ function ClanDetails({ clan }: { clan: Clan }) {
 
   return (
     <main className={styles.screen}>
-      <div className={styles.hero} style={{ backgroundImage: `url("${hero}")` }}>
+      <div className={styles.hero} style={{ backgroundImage: `url("${clan.submittedAt ? clan.cover : hero}")` }}>
         <div className={styles.toolbar}>
           <button type="button" className={styles.close} aria-label="Close" onClick={close}>
             <Icon name="close" />
@@ -82,8 +82,15 @@ function ClanDetails({ clan }: { clan: Clan }) {
           </span>
           <span>
             <Icon name="members-16" />
-            {clan.members.toLocaleString('en')} Clan members
+            {clan.members.toLocaleString('en')} Clan {plural(clan.members, 'member')}
           </span>
+          {clan.submittedAt && <span>Clan Chief: You</span>}
+          {isUnderReview(clan) && (
+            <span className={styles.pending}>
+              <Icon name="hourglass" />
+              Pending Review
+            </span>
+          )}
         </div>
 
         {locked ? (
@@ -97,6 +104,13 @@ function ClanDetails({ clan }: { clan: Clan }) {
           </section>
         ) : (
           <div className={styles.cards}>
+            {clan.video && (
+              <section>
+                <h2>Introduction video:</h2>
+                <video className={styles.video} src={`${clan.video.url}#t=0.1`} controls playsInline preload="metadata" />
+                {clan.video.caption && <p>{clan.video.caption}</p>}
+              </section>
+            )}
             <dl>
               <div>
                 <dt>Tribe:</dt>
@@ -108,21 +122,22 @@ function ClanDetails({ clan }: { clan: Clan }) {
               </div>
               <div>
                 <dt>Membership fee:</dt>
-                <dd>{clan.monthlyFee > 0 ? `₦${clan.monthlyFee} / month` : 'Free'}</dd>
+                <dd>{feeText(clan)}</dd>
               </div>
             </dl>
             <section>
               <h2>Rules of engagement:</h2>
               <ol>
-                <li>Be respectful to everyone.</li>
-                <li>Keep conversations relevant to the Clan.</li>
-                <li>No spam or unwanted promotion.</li>
-                <li>Respect different opinions.</li>
+                {clan.rules.map((rule, index) => (
+                  <li key={index}>{rule}</li>
+                ))}
               </ol>
             </section>
             <section>
               <h2>Strikes & banishment</h2>
-              <p>3 strikes</p>
+              <p>
+                {clan.strikes} {plural(clan.strikes, 'strike')}
+              </p>
             </section>
           </div>
         )}
@@ -157,4 +172,10 @@ function ClanDetails({ clan }: { clan: Clan }) {
       {joining && <JoinClanSheet clan={clan} onClose={() => setJoining(false)} />}
     </main>
   );
+}
+
+function feeText({ monthlyFee, feeName }: Clan) {
+  if (monthlyFee === 0) return 'Free';
+  const amount = `₦${monthlyFee.toLocaleString('en')} / month`;
+  return feeName ? `${feeName} · ${amount}` : amount;
 }

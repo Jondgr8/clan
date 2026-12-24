@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, Outlet, ScrollRestoration } from 'react-
 import { GeneralChatScreen } from '@/features/chat/GeneralChatScreen';
 import { ClanScreen } from '@/features/clan/ClanScreen';
 import { ClansProvider } from '@/features/clan/ClansProvider';
+import { CreateClanScreen } from '@/features/create-clan/CreateClanScreen';
 import { JoinTribeScreen } from '@/features/tribe/JoinTribeScreen';
 import { TribeHomeScreen } from '@/features/tribe/TribeHomeScreen';
 import { TribeScreen } from '@/features/tribe/TribeScreen';
@@ -24,6 +25,7 @@ export const router = createBrowserRouter(
         { path: '/join', element: <JoinTribeScreen /> },
         { path: '/tribes/:tribeId', element: <TribeHomeScreen /> },
         { path: '/tribes/:tribeId/chat', element: <GeneralChatScreen /> },
+        { path: '/tribes/:tribeId/create', element: <CreateClanScreen /> },
         { path: '/clans/:clanId', element: <ClanScreen /> },
         { path: '*', element: <Navigate to="/" replace /> },
       ],

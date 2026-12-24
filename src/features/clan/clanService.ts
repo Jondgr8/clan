@@ -1,6 +1,7 @@
-import { demoState, wait } from '@/lib/simulate';
+import { demoState, simulateSave, wait } from '@/lib/simulate';
 import { readStored, writeStored } from '@/lib/storage';
 import { clans, initialMemberships } from './catalogue';
+import { fetchCreatedClans } from './createdClans';
 import { needsApproval, type Clan, type Membership, type Memberships } from './types';
 
 /* The only module that knows where clans come from, as in tribeService. */
@@ -14,17 +15,14 @@ const isMemberships = (value: unknown): value is Memberships =>
 
 const read = () => readStored(KEY, initialMemberships, isMemberships);
 
-async function simulateSave() {
-  await wait(350);
-  if (demoState() === 'save-error') throw new Error('Simulated failure');
-}
-
 export async function fetchClans(): Promise<{ clans: Clan[]; memberships: Memberships }> {
   const state = demoState();
   if (state === 'loading') return new Promise(() => {});
   await wait(450);
   if (state === 'error') throw new Error('Simulated failure');
-  return { clans, memberships: read() };
+  const created = await fetchCreatedClans();
+  const owned: Memberships = Object.fromEntries(created.map(({ id }) => [id, { status: 'member' }]));
+  return { clans: [...created.reverse(), ...clans], memberships: { ...read(), ...owned } };
 }
 
 /** Joins an open clan at once; asks for approval otherwise. No payment is taken. */

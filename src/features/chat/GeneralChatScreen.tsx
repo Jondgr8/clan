@@ -8,10 +8,10 @@ import { useToast } from '@/components/Toast';
 import { TopBar } from '@/components/TopBar';
 import { useTribes } from '@/features/tribe/TribesProvider';
 import { displayName, type Tribe } from '@/features/tribe/types';
+import { shrinkImage } from '@/lib/shrinkImage';
 import { fetchChat, publishPost, saveReactions } from './chatService';
 import styles from './GeneralChatScreen.module.css';
 import { PostCard } from './PostCard';
-import { shrinkImage } from './shrinkImage';
 import type { Post, Reaction, Reactions } from './types';
 
 /** Figma 22824:153043. */

@@ -1,15 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { cancelRequest, fetchClans, joinClan } from './clanService';
-import type { Clan, Membership, Memberships } from './types';
+import { createClan, type ClanDraft } from './createdClans';
+import { isUnderReview, REVIEW_TIME, type Clan, type Membership, type Memberships } from './types';
 
 interface ClansState {
   status: 'loading' | 'ready' | 'error';
   clans: Clan[];
   memberships: Memberships;
   retry: () => void;
-  /** Both reject when saving fails, leaving membership unchanged. */
+  /** All three reject when saving fails, leaving everything unchanged. */
   join: (clan: Clan) => Promise<Membership>;
   cancel: (clan: Clan) => Promise<void>;
+  create: (tribeId: string, draft: ClanDraft) => Promise<Clan>;
 }
 
 const ClansContext = createContext<ClansState | null>(null);
@@ -52,9 +54,24 @@ export function ClansProvider({ children }: { children: ReactNode }) {
     setMemberships(({ [clan.id]: _cancelled, ...rest }) => rest);
   }, []);
 
+  const create = useCallback(async (tribeId: string, draft: ClanDraft) => {
+    const clan = await createClan(tribeId, draft);
+    setClans((all) => [clan, ...all]);
+    setMemberships((all) => ({ ...all, [clan.id]: { status: 'member' } }));
+    return clan;
+  }, []);
+
+  // Redraws when the next review ends.
+  useEffect(() => {
+    const ends = clans.filter(isUnderReview).map(({ submittedAt }) => submittedAt! + REVIEW_TIME);
+    if (ends.length === 0) return;
+    const timer = setTimeout(() => setClans((all) => [...all]), Math.min(...ends) - Date.now() + 50);
+    return () => clearTimeout(timer);
+  }, [clans]);
+
   const value = useMemo(
-    () => ({ status, clans, memberships, retry, join, cancel }),
-    [status, clans, memberships, retry, join, cancel],
+    () => ({ status, clans, memberships, retry, join, cancel, create }),
+    [status, clans, memberships, retry, join, cancel, create],
   );
   return <ClansContext value={value}>{children}</ClansContext>;
 }

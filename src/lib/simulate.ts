@@ -10,3 +10,9 @@ export function demoState(): DemoState | null {
 }
 
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** A short save, which fails under ?state=save-error. */
+export async function simulateSave() {
+  await wait(350);
+  if (demoState() === 'save-error') throw new Error('Simulated failure');
+}

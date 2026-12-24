@@ -11,7 +11,7 @@ import cover5 from '@/assets/clans/cover-5.webp';
 import cover6 from '@/assets/clans/cover-6.webp';
 import type { Clan, Memberships } from './types';
 
-type Template = Omit<Clan, 'id' | 'tribeId' | 'name' | 'description'>;
+type Template = Omit<Clan, 'id' | 'tribeId' | 'name' | 'description' | 'rules' | 'strikes'>;
 
 /** The six cards of Figma 22491:154760, newest first. Every tribe reuses them with its own names. */
 const templates: Template[] = [
@@ -43,6 +43,13 @@ const tribes: Record<string, [audience: string, ...names: string[]]> = {
   domestic: ['cleaners, caregivers and technicians who keep homes running', 'Home Pros Africa', 'Caregivers Circle', 'Handy Tips', 'New Starters', 'Agency Owners', 'Cleaners Hub'],
 };
 
+const rules = [
+  'Be respectful to everyone.',
+  'Keep conversations relevant to the Clan.',
+  'No spam or unwanted promotion.',
+  'Respect different opinions.',
+];
+
 export const clans: Clan[] = Object.entries(tribes).flatMap(([tribeId, [audience, ...names]]) =>
   templates.map((template, index) => ({
     ...template,
@@ -50,6 +57,8 @@ export const clans: Clan[] = Object.entries(tribes).flatMap(([tribeId, [audience
     tribeId,
     name: names[index],
     description: `A community for ${audience}.`,
+    rules,
+    strikes: 3,
   })),
 );
 

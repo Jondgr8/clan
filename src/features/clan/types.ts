@@ -14,10 +14,23 @@ export interface Clan {
   rank: { trending: number; growth: number; activity: number };
   /** Naira. 0 when free. */
   monthlyFee: number;
+  /** What the chief calls the fee, e.g. "Subscription". */
+  feeName?: string;
   ageRestriction: string;
   cover: string;
   avatar: string;
+  rules: string[];
+  /** Strikes before a member is banished. */
+  strikes: number;
+  video?: { url: string; caption: string };
+  /** Timestamp. Set on clans this person created, which makes them the Clan Chief. */
+  submittedAt?: number;
 }
+
+/** There is no Admin to approve new clans yet, so approval arrives by itself after this long. */
+export const REVIEW_TIME = 60_000;
+
+export const isUnderReview = ({ submittedAt }: Clan) => submittedAt !== undefined && Date.now() < submittedAt + REVIEW_TIME;
 
 export interface Membership {
   status: 'member' | 'pending' | 'rejected';

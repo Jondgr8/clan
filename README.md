@@ -23,7 +23,7 @@ directly to the phone number, transport app or utility service.
 ## Demo states
 
 Append to the URL: `?state=loading`, `?state=error`, `?state=empty`, `?state=save-error`.
-Joined tribes, clans, requests and chat posts are stored in the browser's localStorage.
+Joined tribes, requests and chat posts are stored in the browser's localStorage; Clans you create, with their photos and video, in IndexedDB.
 
 ## Deploying
 
@@ -34,7 +34,9 @@ also configured. For a sub-path, build with `BASE_PATH=/name/`.
 
 ## Not built yet
 
-- Create clan (Figma 21645:92885). Its button is left off the tribe page until then.
+- The Admin's "Changes Requested" and "Rejected" answers to a new Clan (Figma 22910:161920). Every new Clan is approved by itself after a minute (`REVIEW_TIME`).
+- The Terms of Service, Privacy Policy and Sensitive Content Policy. Add their addresses in `TermsSheet.tsx`.
+- The chief's tools: members, join requests, strikes, earnings.
 - Paying for a Clan. The Figma payment sheet uses a "Shekel Balance", which the brief rules out.
 - A Clan's own topics page (Figma 21695:70943), post comments and the post menu.
 
