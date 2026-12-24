@@ -28,8 +28,9 @@
 }
 
 .rows li {
+  /* Two fit on a phone, so that only longer rows scroll and get in the way of swiping between tabs */
   flex: none;
-  width: calc(177 * var(--u));
+  width: min(calc(177 * var(--u)), calc(50% - 4 * var(--u)));
 }
 
 .rows a {

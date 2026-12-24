@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import userIcon from '@/assets/icons/user.svg';
 import { useGoBack } from '@/components/BackButton';
@@ -12,11 +12,12 @@ import styles from './ClanHome.module.css';
 import { ClanMenu } from './ClanMenu';
 import { useClans } from './ClansProvider';
 import { EventsSheet } from './EventsSheet';
-import { Gallery } from './Gallery';
+import { Gallery, GALLERY_KINDS, GalleryKinds, type GalleryKind } from './Gallery';
 import { SampleNote } from './SampleNote';
 import { StreamList } from './StreamList';
 import { TopicList } from './TopicList';
 import type { Clan } from './types';
+import { useTabSwipe } from './useTabSwipe';
 
 const TABS = [
   { id: 'topics', label: 'Topics' },
@@ -25,6 +26,8 @@ const TABS = [
   { id: 'members', label: 'Members' },
   { id: 'streams', label: 'Streams' },
 ] as const;
+
+type Stop = { tab: (typeof TABS)[number]['id']; kind?: GalleryKind };
 
 /** For Clans where nothing has been shared yet. Each says what it will hold in its own words. */
 function emptyTabs({ name, holds }: Clan) {
@@ -61,11 +64,35 @@ export function ClanHome({ clan }: { clan: Clan }) {
   const tab = TABS.find(({ id }) => id === params.get('tab'))?.id ?? 'topics';
   const picture = <img className={styles.sheetPicture} src={clan.avatar} width={264} height={264} alt="" />;
 
-  function selectTab(id: string) {
-    params.set('tab', id);
+  const hasGallery = Boolean(clan.content?.albums.length);
+  const kind = tab === 'gallery' && hasGallery ? (GALLERY_KINDS.find(({ id }) => id === params.get('kind'))?.id ?? 'photos') : undefined;
+
+  /** Every place a swipe can go, in order. The Gallery has one for each kind of thing in it. */
+  const stops = TABS.flatMap(({ id }): Stop[] => (id === 'gallery' && hasGallery ? GALLERY_KINDS.map((item) => ({ tab: id, kind: item.id })) : [{ tab: id }]));
+  const position = stops.findIndex((stop) => stop.tab === tab && stop.kind === kind);
+  const [cameFrom, setCameFrom] = useState<'before' | 'after'>();
+  const tabs = useRef<HTMLDivElement>(null);
+
+  function show(stop: Stop) {
+    const index = stops.findIndex((other) => other.tab === stop.tab && other.kind === stop.kind);
+    if (index !== position) setCameFrom(index > position ? 'before' : 'after');
+    // Start at the top of the new tab, when this one was scrolled past the tabs
+    const top = tabs.current!.getBoundingClientRect().top;
+    if (top < 0) window.scrollBy(0, top);
+    params.set('tab', stop.tab);
+    if (stop.kind) params.set('kind', stop.kind);
+    else params.delete('kind');
     params.delete('album');
     setParams(params, { replace: true, preventScrollReset: true });
   }
+
+  const selectTab = (id: Stop['tab']) => show(stops.find((stop) => stop.tab === id)!);
+  const folderIsOpen = kind === 'photos' && params.has('album');
+  const swipe = useTabSwipe(
+    (step) => stops[position + step] !== undefined,
+    // Swiping back from inside a folder closes it first
+    (step) => show(folderIsOpen && step === -1 ? stops[position] : stops[position + step]),
+  );
 
   async function confirm(action: () => Promise<void>, done: string, failed: string) {
     setBusy(true);
@@ -119,25 +146,28 @@ export function ClanHome({ clan }: { clan: Clan }) {
         </div>
       </div>
 
-      <div className={styles.tabs} role="tablist" aria-label={clan.name}>
+      <div ref={tabs} className={styles.tabs} role="tablist" aria-label={clan.name}>
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls="clan-panel" onClick={() => selectTab(id)}>
             {label}
           </button>
         ))}
       </div>
-      <div id="clan-panel" role="tabpanel" aria-label={TABS.find(({ id }) => id === tab)!.label} className={styles.panel}>
-        {tab === 'members' ? (
-          <Members clan={clan} />
-        ) : tab === 'topics' && topics > 0 ? (
-          <TopicList clan={clan} />
-        ) : tab === 'gallery' && clan.content?.albums.length ? (
-          <Gallery albums={clan.content.albums} />
-        ) : tab === 'streams' && clan.content?.streams.length ? (
-          <StreamList clan={clan} />
-        ) : (
-          <EmptyState {...emptyTabs(clan)[tab]} />
-        )}
+      <div id="clan-panel" role="tabpanel" aria-label={TABS.find(({ id }) => id === tab)!.label} className={styles.panel} {...swipe.handlers}>
+        {kind && <GalleryKinds kind={kind} onSelect={(id) => show({ tab: 'gallery', kind: id })} />}
+        <div key={`${tab}-${kind}`} ref={swipe.panel} className={`${styles.page} ${cameFrom ? styles[cameFrom] : ''}`}>
+          {tab === 'members' ? (
+            <Members clan={clan} />
+          ) : tab === 'topics' && topics > 0 ? (
+            <TopicList clan={clan} />
+          ) : kind ? (
+            <Gallery clan={clan} kind={kind} />
+          ) : tab === 'streams' && clan.content?.streams.length ? (
+            <StreamList clan={clan} />
+          ) : (
+            <EmptyState {...emptyTabs(clan)[tab]} />
+          )}
+        </div>
       </div>
 
       {sheet === 'events' && <EventsSheet onClose={() => setSheet(null)} />}

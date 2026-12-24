@@ -38,7 +38,8 @@ const fake = (page: Page, key: string) => page.evaluate((name) => (window as any
 /** No text under 11px, nothing wider than the screen. */
 async function fits(page: Page) {
   const problems = await page.evaluate(() => {
-    const small = [...document.querySelectorAll('main *')].filter(
+    // Text that is part of a picture, such as the one on a PDF icon, is said again beside it
+    const small = [...document.querySelectorAll('main *:not([aria-hidden])')].filter(
       (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim()) && parseFloat(getComputedStyle(element).fontSize) < 11,
     );
     return [...small.map((element) => element.textContent), ...(document.documentElement.scrollWidth > innerWidth ? ['too wide'] : [])];
@@ -209,4 +210,118 @@ test('a video that cannot load can be tried again', async ({ page }) => {
   blocked = false;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+});
+
+test('the gallery also has videos, documents and links', async ({ page, context }) => {
+  await page.getByRole('tab', { name: 'Gallery' }).click();
+  await expect(page.getByRole('tab', { name: 'Photos' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('list', { name: 'Albums' })).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Docs' }).click();
+  await expect(page.getByRole('list', { name: 'Albums' })).toHaveCount(0);
+  await fits(page);
+  await shot(page, 'docs', true);
+  for (const link of await page.getByRole('region', { name: 'This month' }).getByRole('link').all()) {
+    const file = await context.request.get(new URL((await link.getAttribute('href'))!, page.url()).href);
+    expect(file.headers()['content-type']).toBe('application/pdf');
+    const size = Math.round((await file.body()).length / 1024);
+    await expect(link).toContainText(`1 page · ${size} KB · PDF`);
+  }
+
+  await page.getByRole('tab', { name: 'Links' }).click();
+  await expect(page.getByRole('list', { name: 'Links' }).getByRole('link')).toHaveCount(6);
+  await fits(page);
+  await shot(page, 'links', true);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Links' })).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('tab', { name: 'Videos' }).click();
+  await expect(page.getByRole('list', { name: 'Videos' }).getByRole('link')).toHaveCount(3);
+  await fits(page);
+  await shot(page, 'videos', true);
+  await page.getByRole('link', { name: 'Leadership by Example, 5:46' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('tab', { name: 'Videos' })).toHaveAttribute('aria-selected', 'true');
+});
+
+/** A finger moving over the tab's content, in small steps. */
+async function swipe(page: Page, x: number, y = 0) {
+  const touch = await page.context().newCDPSession(page);
+  const from = { x: x < 0 ? 330 : 60, y: 600 };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+  for (let step = 1; step <= 8; step++) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (x * step) / 8, y: from.y + (y * step) / 8 }] });
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
+}
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('swiping goes from tab to tab', async ({ page }) => {
+    const selected = (name: string) => expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    await selected('Topics');
+    await swipe(page, 200); // Nothing before the first tab
+    await selected('Topics');
+    await swipe(page, -40); // Too short
+    await selected('Topics');
+    await swipe(page, -120, -200); // Scrolling
+    await selected('Topics');
+    for (const tab of ['Photos', 'Videos', 'Docs', 'Links', 'Store', 'Members', 'Streams']) {
+      await swipe(page, -200);
+      await selected(tab);
+    }
+    await swipe(page, -200);
+    await selected('Streams');
+    for (const tab of ['Members', 'Store', 'Links']) {
+      await swipe(page, 200);
+      await selected(tab);
+    }
+
+    // From inside a folder, back to the folders
+    await page.getByRole('tab', { name: 'Photos' }).click();
+    await page.getByRole('list', { name: 'Albums' }).getByRole('button', { name: /Traders/ }).click();
+    await page.getByRole('list', { name: 'Photos' }).getByRole('button').first().click();
+    await swipe(page, -200); // The next photo, not the next tab
+    await expect(page.getByRole('dialog')).toContainText('2 of 6');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await swipe(page, 200);
+    await expect(page.getByRole('list', { name: 'Albums' })).toBeVisible();
+    await selected('Photos');
+  });
+
+  test('the player turns on its side', async ({ page }) => {
+    await page.goto('/clans/government-1/streams/leadership-by-example');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const player = page.getByRole('dialog');
+    const picture = player.locator('iframe');
+    await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible();
+    const upright = (await picture.boundingBox())!;
+    await player.getByRole('button', { name: 'Landscape' }).click();
+    const turned = (await picture.boundingBox())!;
+    expect(turned.height).toBeGreaterThan(turned.width);
+    expect(turned.width * turned.height).toBeGreaterThan(upright.width * upright.height * 2);
+    // It kept playing, and every control is on the screen and works
+    expect(await fake(page, 'on')).toBe(true);
+    for (const button of await player.getByRole('button').all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
+    }
+    const bar = (await player.getByRole('slider').boundingBox())!;
+    await page.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2);
+    expect(Math.abs((await fake(page, 'time')) - 173)).toBeLessThan(12);
+    const touch = await page.context().newCDPSession(page);
+    const at = (part: number) => [{ x: bar.x + bar.width / 2, y: bar.y + bar.height * part }];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0.5) });
+    for (const part of [0.4, 0.3, 0.2]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(part) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(async () => expect(Math.abs((await fake(page, 'time')) - 69)).toBeLessThan(12)).toPass({ timeout: 2_000 });
+    await shot(page, 'landscape');
+    await player.getByRole('button', { name: 'Portrait' }).click();
+    expect((await picture.boundingBox())!.width).toBeCloseTo(upright.width);
+  });
 });

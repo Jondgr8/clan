@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { BUFFERING, loadYouTube, PLAYING, type YouTubePlayer } from '@/lib/youtube';
 import { shareStream, youtubeUrl } from './shareStream';
@@ -34,6 +34,7 @@ export function StreamPlayer({ streams, start, onClose }: StreamPlayerProps) {
   const [duration, setDuration] = useState(0);
   const [subtitles, setSubtitles] = useState(false);
   const [browsing, setBrowsing] = useState(false);
+  const [landscape, setLandscape] = useState(false);
   const [message, setMessage] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const current = useRef(stream);
@@ -120,6 +121,12 @@ export function StreamPlayer({ streams, start, onClose }: StreamPlayerProps) {
     setTime(to);
   }
 
+  /** To where the finger is on the bar. By itself, a bar on its side takes a finger's movement for scrolling. */
+  function seekTo({ currentTarget, clientX, clientY }: PointerEvent<HTMLElement>) {
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+    seek((width > height ? (clientX - left) / width : (clientY - top) / height) * (player.current?.getDuration() || 0));
+  }
+
   const skip = (seconds: number) => seek((player.current?.getCurrentTime() || 0) + seconds);
 
   function watch(other: Stream) {
@@ -161,90 +168,107 @@ export function StreamPlayer({ streams, start, onClose }: StreamPlayerProps) {
         if (event.key === 'ArrowRight') skip(10);
       }}
     >
-      <header className={styles.top}>
-        <h2>{stream.title}</h2>
-        <button type="button" aria-label="Close player" onClick={() => onClose(stream)}>
-          <Icon name="close" />
-        </button>
-      </header>
+      <div className={`${styles.turn} ${landscape ? styles.landscape : ''}`}>
+        <div className={styles.screen}>
+          <header className={styles.top}>
+            <h2>{stream.title}</h2>
+            <button type="button" aria-label="Close player" onClick={() => onClose(stream)}>
+              <Icon name="close" />
+            </button>
+          </header>
 
-      <div className={styles.stage}>
-        <div ref={frame} className={styles.frame} hidden={status === 'error'} aria-busy={status === 'loading'} />
-        {status === 'error' && (
-          <div className={styles.error}>
-            <p>This video can’t play right now. Check your connection.</p>
-            <button type="button" onClick={retry}>
-              Try again
-            </button>
-            <a href={youtubeUrl(stream)} target="_blank" rel="noreferrer">
-              Open in YouTube
-            </a>
+          <div className={styles.stage}>
+            <div ref={frame} className={styles.frame} hidden={status === 'error'} aria-busy={status === 'loading'} />
+            {status === 'error' && (
+              <div className={styles.error}>
+                <p>This video can’t play right now. Check your connection.</p>
+                <button type="button" onClick={retry}>
+                  Try again
+                </button>
+                <a href={youtubeUrl(stream)} target="_blank" rel="noreferrer">
+                  Open in YouTube
+                </a>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {browsing ? (
-        <ul className={styles.videos} aria-label="Videos">
-          {streams.map((other) => (
-            <li key={other.id}>
-              <button type="button" aria-current={other === stream || undefined} onClick={() => (other === stream ? setBrowsing(false) : watch(other))}>
-                <img src={other.cover} alt="" />
-                <strong>{other.title}</strong>
-                <span>{other === stream ? 'Now playing' : other.length}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className={styles.controls}>
-          <div className={styles.transport}>
-            <button type="button" aria-label="Back 10 seconds" disabled={!ready} onClick={() => skip(-10)}>
-              <Skip />
-            </button>
-            <button type="button" className={styles.toggle} aria-label={playing ? 'Pause' : 'Play'} disabled={!ready} onClick={toggle}>
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path fill="currentColor" d={playing ? 'M10 6h10v36H10zM28 6h10v36H28z' : 'M12 5l30 19-30 19z'} />
-              </svg>
-            </button>
-            <button type="button" aria-label="Forward 10 seconds" disabled={!ready} onClick={() => skip(10)}>
-              <Skip forward />
-            </button>
-          </div>
-          <div className={styles.progress}>
-            <input
-              type="range"
-              min={0}
-              max={duration || 1}
-              step={1}
-              value={Math.min(time, duration || 1)}
-              disabled={!ready || !duration}
-              aria-label="Progress"
-              aria-valuetext={`${clock(time)} of ${clock(duration)}`}
-              style={{ backgroundSize: `${duration ? (time / duration) * 100 : 0}% 100%` }}
-              onChange={(event) => seek(Number(event.target.value))}
-            />
-            <span aria-label="Time left">{duration ? clock(duration - time) : stream.length}</span>
-          </div>
+          {browsing ? (
+            <ul className={styles.videos} aria-label="Videos">
+              {streams.map((other) => (
+                <li key={other.id}>
+                  <button type="button" aria-current={other === stream || undefined} onClick={() => (other === stream ? setBrowsing(false) : watch(other))}>
+                    <img src={other.cover} alt="" />
+                    <strong>{other.title}</strong>
+                    <span>{other === stream ? 'Now playing' : other.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={styles.controls}>
+              <div className={styles.transport}>
+                <button type="button" aria-label="Back 10 seconds" disabled={!ready} onClick={() => skip(-10)}>
+                  <Skip />
+                </button>
+                <button type="button" className={styles.toggle} aria-label={playing ? 'Pause' : 'Play'} disabled={!ready} onClick={toggle}>
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="currentColor" d={playing ? 'M10 6h10v36H10zM28 6h10v36H28z' : 'M12 5l30 19-30 19z'} />
+                  </svg>
+                </button>
+                <button type="button" aria-label="Forward 10 seconds" disabled={!ready} onClick={() => skip(10)}>
+                  <Skip forward />
+                </button>
+              </div>
+              <div className={styles.progress}>
+                <div
+                  className={styles.bar}
+                  onPointerDown={(event) => {
+                    if (!ready) return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    seekTo(event);
+                  }}
+                  onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && seekTo(event)}
+                >
+                  <input
+                    type="range"
+                    min={0}
+                    max={duration || 1}
+                    step={1}
+                    value={Math.min(time, duration || 1)}
+                    disabled={!ready || !duration}
+                    aria-label="Progress"
+                    aria-valuetext={`${clock(time)} of ${clock(duration)}`}
+                    style={{ backgroundSize: `${duration ? (time / duration) * 100 : 0}% 100%` }}
+                    onChange={(event) => seek(Number(event.target.value))}
+                  />
+                </div>
+                <span aria-label="Time left">{duration ? clock(duration - time) : stream.length}</span>
+              </div>
+            </div>
+          )}
+
+          <p role="status" className={styles.message}>
+            {message}
+          </p>
+          <footer className={styles.actions}>
+            <Action label="Videos" pressed={browsing} onClick={() => setBrowsing(!browsing)}>
+              <path d="M3 10h14v10H3zM6 7h14v10M9 4h14v10" />
+            </Action>
+            <Action label="Subtitles" pressed={subtitles} disabled={!ready} onClick={toggleSubtitles}>
+              <path d="M3 5h18v12h-5l-3 3v-3H3zM6 10h4M12 10h6M6 13h7M15 13h3" />
+            </Action>
+            <Action label="Share" onClick={() => void shareStream(stream).then(setMessage)}>
+              <path d="M8 9H5v12h14V9h-3M12 15V3M8 6.5l4-4 4 4" />
+            </Action>
+            <Action label={landscape ? 'Portrait' : 'Landscape'} className={styles.rotate} onClick={() => setLandscape(!landscape)}>
+              <path d="M10 13h11v7H10zM3 10V4h7v5M14 4h2a3 3 0 0 1 3 3v2M17 7.5L19 9.5l2-2" />
+            </Action>
+            <Action label="Next" onClick={() => watch(next)}>
+              <path d="M5 4l12 8-12 8zM20 4v16" />
+            </Action>
+          </footer>
         </div>
-      )}
-
-      <p role="status" className={styles.message}>
-        {message}
-      </p>
-      <footer className={styles.actions}>
-        <Action label="Videos" pressed={browsing} onClick={() => setBrowsing(!browsing)}>
-          <path d="M3 10h14v10H3zM6 7h14v10M9 4h14v10" />
-        </Action>
-        <Action label="Subtitles" pressed={subtitles} disabled={!ready} onClick={toggleSubtitles}>
-          <path d="M3 5h18v12h-5l-3 3v-3H3zM6 10h4M12 10h6M6 13h7M15 13h3" />
-        </Action>
-        <Action label="Share" onClick={() => void shareStream(stream).then(setMessage)}>
-          <path d="M8 9H5v12h14V9h-3M12 15V3M8 6.5l4-4 4 4" />
-        </Action>
-        <Action label="Next" onClick={() => watch(next)}>
-          <path d="M5 4l12 8-12 8zM20 4v16" />
-        </Action>
-      </footer>
+      </div>
     </dialog>
   );
 }
@@ -265,15 +289,16 @@ function Skip({ forward = false }: { forward?: boolean }) {
 
 interface ActionProps {
   label: string;
+  className?: string;
   pressed?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }
 
-function Action({ label, pressed, disabled, onClick, children }: ActionProps) {
+function Action({ label, className, pressed, disabled, onClick, children }: ActionProps) {
   return (
-    <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button type="button" className={className} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>

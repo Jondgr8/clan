@@ -4,15 +4,49 @@
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  padding: 0;
+  overflow: hidden;
   border: 0;
   background: #000;
   color: var(--color-surface);
 }
 
-.player[open] {
+/* The layout depends on the size of this box, which the Landscape button turns on its side */
+.turn {
+  position: absolute;
+  inset: 0;
+  container: player / size;
+}
+
+.screen {
+  position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+/* For a phone held upright, or whose rotation is locked. Turning the phone itself works too. */
+@media (orientation: portrait) {
+  .landscape {
+    inset: 0 auto auto 100%;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+
+  .landscape .screen {
+    padding: var(--safe-right) var(--safe-bottom) var(--safe-left) var(--safe-top);
+    --close-top: var(--safe-right);
+    --close-right: var(--safe-bottom);
+  }
+}
+
+@media (orientation: landscape) {
+  .actions .rotate {
+    display: none;
+  }
 }
 
 .player button:disabled {
@@ -132,16 +166,23 @@
   line-height: calc(18 * var(--u));
 }
 
-.progress input {
+.bar {
   flex: 1;
   min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.progress input {
+  display: block;
+  width: 100%;
+  pointer-events: none;
   height: calc(44 * var(--u));
   margin: 0;
   appearance: none;
   background: linear-gradient(var(--color-danger), var(--color-danger)) left center / 0 no-repeat content-box;
   /* Leaves a 3pt line for the played part, inside a touch target of 44 */
   padding-block: calc(20.5 * var(--u));
-  cursor: pointer;
 }
 
 .progress input::-webkit-slider-runnable-track {
@@ -247,7 +288,7 @@
   flex-direction: column;
   align-items: center;
   gap: calc(4 * var(--u));
-  min-width: calc(64 * var(--u));
+  min-width: calc(56 * var(--u));
   min-height: calc(48 * var(--u));
   font-size: calc(12 * var(--u));
   font-weight: 500;
@@ -264,7 +305,7 @@
 }
 
 /* Icons beside their labels, as there is room for it */
-@media (min-width: 640px) {
+@container player (min-width: 640px) {
   .actions button {
     flex-direction: row;
     gap: calc(8 * var(--u));
@@ -272,54 +313,97 @@
   }
 }
 
-/* A phone on its side: everything smaller, so that the picture stays large */
-@media (max-height: 500px) {
-  .player {
+/* A phone on its side: one slim row under the picture, which gets all the rest */
+@container player (max-height: 500px) {
+  .screen {
     --u: 1px;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+    align-items: center;
   }
 
   .top {
-    padding-block: 0;
+    display: contents;
+  }
+
+  /* YouTube shows the title too, and the dialog is named after it */
+  .top h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .top button {
+    position: absolute;
+    top: calc(4px + var(--close-top, var(--safe-top)));
+    right: calc(4px + var(--close-right, var(--safe-right)));
+    width: 44px;
+  }
+
+  .stage {
+    grid-column: 1 / -1;
+    height: 100%;
+    margin-inline: 52px;
   }
 
   .controls {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    gap: 8px;
     max-width: none;
-    padding-top: 0;
+    padding: 0 0 0 8px;
   }
 
   .transport button {
-    width: 48px;
+    width: 44px;
     height: 48px;
   }
 
   .transport svg,
   .transport .toggle svg {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .progress {
     flex: 1;
+    gap: 10px;
+    font-size: 13px;
   }
 
   .message {
     position: absolute;
-    top: calc(var(--safe-top) + 34px);
-    left: 20px;
+    bottom: 56px;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .message:not(:empty) {
+    background: #000;
   }
 
   .videos {
-    padding-top: 6px;
+    padding: 6px 8px 0;
   }
 
   .actions {
-    padding-bottom: 0;
+    grid-column: 2;
+    gap: 0;
+    padding: 0 8px 4px;
   }
 
   .actions button {
+    flex-direction: column;
+    gap: 1px;
+    min-width: 50px;
     min-height: 44px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .actions svg {
+    width: 20px;
+    height: 20px;
   }
 }

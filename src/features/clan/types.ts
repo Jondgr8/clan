@@ -78,11 +78,29 @@ export interface Stream {
   cover: string;
 }
 
+export interface Doc {
+  id: string;
+  title: string;
+  pages: number;
+  size: string;
+  /** The PDF. */
+  url: string;
+  sharedAt: number;
+}
+
+export interface SharedLink {
+  title: string;
+  url: string;
+  image?: string;
+}
+
 export interface ClanContent {
   /** Its members and their words are made up, which the app then says. */
   isSample: boolean;
   topics: Topic[];
   albums: Album[];
+  docs: Doc[];
+  links: SharedLink[];
   streams: Stream[];
 }
 

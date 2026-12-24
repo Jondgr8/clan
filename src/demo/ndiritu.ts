@@ -1,8 +1,11 @@
 import type { ClanContent, Comment } from '@/features/clan/types';
+import clanRules from '@/assets/docs/clan-rules.pdf';
+import recordSoFar from '@/assets/docs/record-so-far.pdf';
 import { galleryPicture } from './pictures';
 
 /* The inside of Niko na Ndiritu, a Clan about a real candidate.
-   Real: the photos (from his campaign's gallery), the videos, and every fact about his career.
+   Real: the photos (from his campaign's gallery), the videos, the links, and every fact about his career.
+   The documents are made by scripts/make-docs.mjs from this Clan's rules and its second topic.
    Made up: the members and what they write. The app says so wherever they appear, and their
    comments keep to opinions, questions and the public record. */
 
@@ -120,6 +123,18 @@ export const content: ClanContent = {
       'Farmers listening during the training',
       'A man in a blue cap holding his notes',
     ]),
+  ],
+  docs: [
+    { id: 'record-so-far', title: 'Ndiritu Muriithi: the record so far', pages: 1, size: '37 KB', url: recordSoFar, sharedAt: Date.now() - 8 * HOUR * 60_000 },
+    { id: 'clan-rules', title: 'Niko na Ndiritu: Clan rules', pages: 1, size: '27 KB', url: clanRules, sharedAt: Date.now() - 9 * HOUR * 60_000 },
+  ],
+  links: [
+    { title: 'Ndiritu’s campaign website', url: 'https://www.teamndiritumuriithi.co.ke/', image: galleryPicture('igwamiti-1') },
+    { title: 'Our vision for Laikipia', url: 'https://www.teamndiritumuriithi.co.ke/vision/', image: galleryPicture('olmoran-2') },
+    { title: 'Key achievements', url: 'https://www.teamndiritumuriithi.co.ke/achievements/', image: galleryPicture('farmers-2') },
+    { title: 'Campaign photo gallery', url: 'https://www.teamndiritumuriithi.co.ke/gallery/', image: galleryPicture('traders-1') },
+    { title: 'Ndiritu on TikTok', url: 'https://www.tiktok.com/@ndiritumuriithi' },
+    { title: 'Ndiritu on Facebook', url: 'https://www.facebook.com/share/19EEF1w5wL/' },
   ],
   streams: [
     {

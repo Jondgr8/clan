@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '@/components/Icon';
 import { plural } from '@/lib/format';
 import styles from './Gallery.module.css';
-import type { Album } from './types';
+import type { Album, Clan, Doc, SharedLink, Stream } from './types';
 
 /** Front and back of each folder, in the order they appear. */
 const COLOURS = [
@@ -26,8 +26,111 @@ function allPhotos(albums: Album[]): Album {
   };
 }
 
-/** The photos of Figma 21695:73308, kept in folders. Its Videos, Docs and Links are left out while there are none. */
-export function Gallery({ albums }: { albums: Album[] }) {
+export const GALLERY_KINDS = [
+  { id: 'photos', label: 'Photos' },
+  { id: 'videos', label: 'Videos' },
+  { id: 'docs', label: 'Docs' },
+  { id: 'links', label: 'Links' },
+] as const;
+
+export type GalleryKind = (typeof GALLERY_KINDS)[number]['id'];
+
+export function GalleryKinds({ kind, onSelect }: { kind: GalleryKind; onSelect: (kind: GalleryKind) => void }) {
+  return (
+    <div className={styles.kinds} role="tablist" aria-label="Gallery">
+      <span className={styles.thumb} style={{ translate: `${GALLERY_KINDS.findIndex(({ id }) => id === kind) * 100}%` }} />
+      {GALLERY_KINDS.map(({ id, label }) => (
+        <button key={id} type="button" role="tab" aria-selected={kind === id} aria-controls="clan-panel" onClick={() => onSelect(id)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Figma 21695:73308, 21712:77220, 21712:76449 and 21712:78002, with the photos kept in folders. */
+export function Gallery({ clan, kind }: { clan: Clan; kind: GalleryKind }) {
+  const { albums, streams, docs, links } = clan.content!;
+  if (kind === 'videos') return <Videos clanId={clan.id} streams={streams} />;
+  if (kind === 'docs') return <Docs docs={docs} />;
+  if (kind === 'links') return <Links links={links} />;
+  return <Albums albums={albums} />;
+}
+
+function Videos({ clanId, streams }: { clanId: string; streams: Stream[] }) {
+  return (
+    <div className={styles.gallery}>
+      <ul className={`${styles.photos} ${styles.videos}`} aria-label="Videos">
+        {streams.map(({ id, title, cover, length }) => (
+          <li key={id}>
+            <Link to={`/clans/${clanId}/streams/${id}`} aria-label={`${title}, ${length}`}>
+              <img src={cover} alt="" />
+              <span>{length}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const monthOf = (timestamp: number) => new Date(timestamp).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+
+/** Newest first, under the month they were shared in. */
+function Docs({ docs }: { docs: Doc[] }) {
+  const months = [...new Set(docs.map(({ sharedAt }) => monthOf(sharedAt)))];
+  return (
+    <div className={styles.docs}>
+      {months.map((month) => {
+        const title = month === monthOf(Date.now()) ? 'This month' : month;
+        return (
+          <section key={month} aria-label={title}>
+            <h2>{title}</h2>
+            <ul>
+              {docs
+                .filter(({ sharedAt }) => monthOf(sharedAt) === month)
+                .map((doc) => (
+                  <li key={doc.id}>
+                    <a href={doc.url} target="_blank" rel="noreferrer">
+                      <span className={styles.pdf} aria-hidden="true">
+                        PDF
+                      </span>
+                      <span>
+                        <strong>{doc.title}</strong>
+                        <span>
+                          {doc.pages} {plural(doc.pages, 'page')} · {doc.size} · PDF
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Links({ links }: { links: SharedLink[] }) {
+  return (
+    <div className={styles.gallery}>
+      <ul className={styles.links} aria-label="Links">
+        {links.map(({ title, url, image }) => (
+          <li key={url}>
+            <a href={url} target="_blank" rel="noreferrer">
+              <span className={styles.preview}>{image ? <img src={image} alt="" /> : <Icon name="link" />}</span>
+              <strong>{title}</strong>
+              <span className={styles.address}>{url}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Albums({ albums }: { albums: Album[] }) {
   const [params, setParams] = useSearchParams();
   const folders = [allPhotos(albums), ...albums];
   const open = folders.find(({ id }) => id === params.get('album'));

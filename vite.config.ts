@@ -45,7 +45,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,pdf}'],
         // Baloo 2 is only used for English trivia
         globIgnores: ['**/baloo-2-{devanagari,vietnamese}-*', 'photos/**'],
         // Photos are kept once seen, instead of all being downloaded on the first visit
@@ -56,6 +56,8 @@ export default defineConfig({
             options: { cacheName: 'photos', expiration: { maxEntries: 600 } },
           },
         ],
+        // Documents open as themselves, not as the app
+        navigateFallbackDenylist: [/\.pdf$/],
         cleanupOutdatedCaches: true,
       },
     }),

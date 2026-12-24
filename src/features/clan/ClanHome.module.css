@@ -152,6 +152,36 @@
   padding: 0 var(--edge) calc(var(--safe-bottom) + 24 * var(--u));
 }
 
+/* Sideways movement belongs to the swipe between tabs */
+.panel {
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .before {
+    animation: enter 0.25s var(--ease-out);
+  }
+
+  .after {
+    --from: -1;
+    animation: enter 0.25s var(--ease-out);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--from, 1) * 60 * var(--u)));
+  }
+}
+
 .members {
   display: grid;
   gap: calc(20 * var(--u));

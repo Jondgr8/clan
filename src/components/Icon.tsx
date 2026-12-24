@@ -5,6 +5,7 @@ import alert from '@/assets/icons/alert.svg';
 import calendar from '@/assets/icons/calendar.svg';
 import chat from '@/assets/icons/chat.svg';
 import file from '@/assets/icons/file.svg';
+import link from '@/assets/icons/link.svg';
 import leave from '@/assets/icons/leave.svg';
 import messages from '@/assets/icons/messages.svg';
 import more from '@/assets/icons/more.svg';
@@ -60,6 +61,7 @@ const ICONS = {
   calendar: [calendar, 17.83, 18.67, 20],
   chat: [chat, 18.17, 18.17, 20],
   file: [file, 10.92, 12.67, 14],
+  link: [link, 35.33, 35.33, 40],
   leave: [leave, 16.5, 16.5, 20],
   messages: [messages, 55.83, 55.83, 64],
   more: [more, 16.5, 4, 20],
