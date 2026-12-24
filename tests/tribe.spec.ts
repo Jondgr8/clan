@@ -26,9 +26,17 @@ test('Back works when Join tribe is opened directly', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('joining a tribe adds it to Tribe and survives a reload', async ({ page }) => {
+test('joining asks first, adds the tribe and survives a reload', async ({ page }) => {
   await page.goto('/join');
+  const sheet = page.getByRole('dialog', { name: 'Join Sports' });
   await card(page, 'Sports').click();
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(card(page, 'Sports')).toHaveAttribute('aria-pressed', 'false');
+
+  await card(page, 'Sports').click();
+  await sheet.getByRole('button', { name: 'Join tribe' }).click();
+  await expect(sheet).toHaveCount(0);
   await expect(card(page, 'Sports')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status')).toHaveText('Joined Sports');
   await page.getByRole('button', { name: 'Back' }).click();
@@ -80,6 +88,7 @@ test('simulated states: loading, error, empty, failed save', async ({ page }) =>
 
   await page.goto('/join?state=save-error');
   await card(page, 'Sports').click();
+  await page.getByRole('button', { name: 'Join tribe' }).click();
   await expect(page.getByRole('status')).toContainText("Couldn't join Sports");
   await expect(card(page, 'Sports')).toHaveAttribute('aria-pressed', 'false');
   await card(page, 'Education').click();

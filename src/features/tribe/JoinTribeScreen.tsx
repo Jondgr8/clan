@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Screen } from '@/components/Screen';
 import { useToast } from '@/components/Toast';
 import { TopBar } from '@/components/TopBar';
-import { LeaveTribeSheet } from './LeaveTribeSheet';
+import { MembershipSheet } from './MembershipSheet';
 import { TribeCard } from './TribeCard';
 import { TribeGrid } from './TribeGrid';
 import { useTribes } from './TribesProvider';
@@ -13,7 +13,8 @@ export function JoinTribeScreen() {
   const { tribes, joinedIds, setMembership } = useTribes();
   const showToast = useToast();
   const [busyIds, setBusyIds] = useState<string[]>([]);
-  const [leaving, setLeaving] = useState<Tribe | null>(null);
+  // The action is fixed when the sheet opens, so it can't flip as the save lands.
+  const [confirming, setConfirming] = useState<{ tribe: Tribe; action: 'join' | 'leave' } | null>(null);
 
   async function save(tribe: Tribe, join: boolean) {
     setBusyIds((ids) => [...ids, tribe.id]);
@@ -41,17 +42,17 @@ export function JoinTribeScreen() {
               tribe={tribe}
               joined={joined}
               busy={busyIds.includes(tribe.id)}
-              onSelect={() => (joined ? setLeaving(tribe) : void save(tribe, true))}
+              onSelect={() => setConfirming({ tribe, action: joined ? 'leave' : 'join' })}
             />
           );
         })}
       </TribeGrid>
-      {leaving && (
-        <LeaveTribeSheet
-          tribe={leaving}
-          busy={busyIds.includes(leaving.id)}
-          onStay={() => setLeaving(null)}
-          onLeave={() => void save(leaving, false).then(() => setLeaving(null))}
+      {confirming && (
+        <MembershipSheet
+          {...confirming}
+          busy={busyIds.includes(confirming.tribe.id)}
+          onCancel={() => setConfirming(null)}
+          onConfirm={() => void save(confirming.tribe, confirming.action === 'join').then(() => setConfirming(null))}
         />
       )}
     </Screen>
