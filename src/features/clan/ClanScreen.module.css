@@ -1,0 +1,219 @@
+.screen {
+  --edge: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* 286pt in the design, of which 62 lie behind the status bar. */
+.hero {
+  position: relative;
+  flex: none;
+  height: calc(var(--safe-top) + 224 * var(--u));
+  padding: var(--safe-top) var(--edge) 0;
+  background: center / cover;
+  box-shadow: inset 0 0 0 100vmax #00000012;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding-block: calc(12 * var(--u));
+}
+
+.close,
+.badge {
+  background: var(--color-overlay);
+  color: var(--color-surface);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  margin-right: auto;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u));
+  border-radius: 999px;
+  font-size: calc(12 * var(--u));
+  line-height: calc(14 * var(--u));
+}
+
+.avatar {
+  position: absolute;
+  bottom: calc(-32 * var(--u));
+  left: var(--edge);
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  border: calc(3 * var(--u)) solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-fill-soft);
+  object-fit: cover;
+}
+
+.content {
+  flex: 1;
+  padding: calc(44 * var(--u)) var(--edge) calc(24 * var(--u));
+}
+
+.name {
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+  line-height: calc(18 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.description {
+  max-width: calc(480 * var(--u));
+  margin-top: calc(4 * var(--u));
+  color: var(--color-ink-secondary);
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  line-height: calc(18 * var(--u));
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u));
+  margin-block: calc(16 * var(--u));
+}
+
+.facts span:not([aria-hidden]) {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(8 * var(--u)) calc(10 * var(--u));
+  border: 1px solid var(--color-line-soft);
+  border-radius: 999px;
+  color: var(--color-ink-faint);
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  line-height: calc(14 * var(--u));
+}
+
+.cards {
+  display: grid;
+  gap: calc(8 * var(--u));
+}
+
+.cards > *,
+.locked {
+  padding: calc(16 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--color-surface);
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  line-height: calc(20 * var(--u));
+}
+
+.cards dl {
+  display: grid;
+  gap: calc(10 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+.cards dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+}
+
+.cards dd {
+  text-align: right;
+}
+
+.cards dt,
+.cards h2 {
+  color: var(--color-ink-muted);
+}
+
+.cards h2 {
+  margin-bottom: calc(12 * var(--u));
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: calc(16 * var(--u));
+}
+
+.cards ol {
+  padding-left: calc(21 * var(--u));
+}
+
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(250 * var(--u));
+  text-align: center;
+}
+
+.locked img {
+  width: calc(57.34 * var(--u));
+  height: calc(57.33 * var(--u));
+}
+
+.locked h2 {
+  margin-top: calc(27 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+  line-height: calc(24 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.locked p {
+  max-width: calc(322 * var(--u));
+  margin-top: calc(6 * var(--u));
+  color: var(--color-ink-muted);
+  letter-spacing: -0.006em;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: calc(20 * var(--u));
+  width: 100%;
+  max-width: calc(402 * var(--u));
+  margin-inline: auto;
+  padding: calc(16 * var(--u)) calc(24 * var(--u)) max(calc(20 * var(--u)), calc(var(--safe-bottom) + 6 * var(--u)));
+  background: var(--color-canvas);
+}
+
+.reason {
+  display: flex;
+  gap: calc(8 * var(--u));
+  color: var(--color-danger);
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  line-height: calc(20 * var(--u));
+  letter-spacing: -0.006em;
+}
+
+.actions {
+  display: flex;
+  gap: calc(12 * var(--u));
+}
+
+.actions button {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 379px) {
+  .actions {
+    gap: calc(8 * var(--u));
+  }
+
+  .actions button {
+    padding-inline: calc(8 * var(--u));
+  }
+}

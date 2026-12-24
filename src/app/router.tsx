@@ -1,5 +1,9 @@
 import { createBrowserRouter, Navigate, Outlet, ScrollRestoration } from 'react-router';
+import { GeneralChatScreen } from '@/features/chat/GeneralChatScreen';
+import { ClanScreen } from '@/features/clan/ClanScreen';
+import { ClansProvider } from '@/features/clan/ClansProvider';
 import { JoinTribeScreen } from '@/features/tribe/JoinTribeScreen';
+import { TribeHomeScreen } from '@/features/tribe/TribeHomeScreen';
 import { TribeScreen } from '@/features/tribe/TribeScreen';
 import { TribesProvider } from '@/features/tribe/TribesProvider';
 
@@ -9,13 +13,18 @@ export const router = createBrowserRouter(
     {
       element: (
         <TribesProvider>
-          <Outlet />
-          <ScrollRestoration />
+          <ClansProvider>
+            <Outlet />
+            <ScrollRestoration />
+          </ClansProvider>
         </TribesProvider>
       ),
       children: [
         { path: '/', element: <TribeScreen /> },
         { path: '/join', element: <JoinTribeScreen /> },
+        { path: '/tribes/:tribeId', element: <TribeHomeScreen /> },
+        { path: '/tribes/:tribeId/chat', element: <GeneralChatScreen /> },
+        { path: '/clans/:clanId', element: <ClanScreen /> },
         { path: '*', element: <Navigate to="/" replace /> },
       ],
     },

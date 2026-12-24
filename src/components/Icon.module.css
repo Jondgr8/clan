@@ -1,0 +1,15 @@
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--box) * var(--u));
+  height: calc(var(--box) * var(--u));
+}
+
+.icon::before {
+  content: '';
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: currentColor;
+  mask: var(--src) center / 100% 100% no-repeat;
+}

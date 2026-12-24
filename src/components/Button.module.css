@@ -26,6 +26,20 @@
   color: var(--color-surface);
 }
 
+.danger-outline {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.pending {
+  background: var(--color-orange-50);
+  color: var(--color-orange-300);
+}
+
+.large {
+  min-height: calc(56 * var(--u));
+}
+
 .button:active {
   transform: scale(0.975);
 }
@@ -33,4 +47,13 @@
 .button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* The design's own disabled looks. */
+.large:disabled {
+  opacity: 0.4;
+}
+
+.pending:disabled {
+  opacity: 1;
 }

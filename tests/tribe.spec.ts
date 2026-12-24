@@ -9,7 +9,9 @@ test('Tribe shows joined tribes and opens Join tribe', async ({ page }) => {
   await page.goto('/');
   await expect(cards(page)).toHaveCount(6);
   await card(page, 'Faith based & Non-profit').click();
-  await expect(page.getByRole('status')).toHaveText('Faith based & Non-profit is coming soon');
+  await expect(page).toHaveURL('/tribes/faith');
+  await expect(page.getByRole('heading', { name: 'Faith based & Non-profit' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Add tribe' }).click();
   await expect(page).toHaveURL('/join');
   await expect(page.getByRole('heading', { name: 'Discover more communities' })).toBeVisible();

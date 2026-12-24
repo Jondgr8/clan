@@ -23,7 +23,7 @@ directly to the phone number, transport app or utility service.
 ## Demo states
 
 Append to the URL: `?state=loading`, `?state=error`, `?state=empty`, `?state=save-error`.
-Joined tribes are stored in the browser's localStorage.
+Joined tribes, clans, requests and chat posts are stored in the browser's localStorage.
 
 ## Deploying
 
@@ -31,6 +31,12 @@ Joined tribes are stored in the browser's localStorage.
 Live at https://jondgr8.github.io/clan/. Run `npm run deploy` to publish a new version to
 GitHub Pages (needs a signed-in `gh`). Vercel (`vercel.json`) and Netlify (`netlify.toml`) are
 also configured. For a sub-path, build with `BASE_PATH=/name/`.
+
+## Not built yet
+
+- Create clan (Figma 21645:92885). Its button is left off the tribe page until then.
+- Paying for a Clan. The Figma payment sheet uses a "Shekel Balance", which the brief rules out.
+- A Clan's own topics page (Figma 21695:70943), post comments and the post menu.
 
 ## Placeholders to replace
 

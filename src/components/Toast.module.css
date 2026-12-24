@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 10;
   inset-inline: 20px;
-  bottom: calc(var(--safe-bottom) + 24px);
+  bottom: calc(var(--safe-bottom) + var(--toast-offset, 24px));
   display: flex;
   justify-content: center;
   pointer-events: none;

@@ -44,3 +44,7 @@
   line-height: calc(20 * var(--u));
   letter-spacing: -0.015em;
 }
+
+.action {
+  justify-self: end;
+}

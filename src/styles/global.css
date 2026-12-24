@@ -26,7 +26,10 @@ body {
 h1,
 h2,
 p,
-ul {
+ol,
+ul,
+dl,
+dd {
   margin: 0;
   padding: 0;
 }
@@ -58,6 +61,11 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* Keeps the toast clear of a fixed row of buttons. */
+html:has([data-bottom-bar]) {
+  --toast-offset: calc(112 * var(--u));
 }
 
 html:has(dialog[open]) {

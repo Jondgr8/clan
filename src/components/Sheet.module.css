@@ -20,6 +20,12 @@
   padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(var(--safe-bottom) + 40 * var(--u));
 }
 
+/* 746 of the 874pt frame */
+.tall {
+  height: 85.4dvh;
+  overscroll-behavior: contain;
+}
+
 @media (min-width: 640px) {
   .sheet {
     width: calc(402 * var(--u));

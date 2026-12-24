@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from 'react';
-import { Button } from '@/components/Button';
+import { LoadError } from '@/components/LoadError';
 import { TribeCardSkeleton } from './TribeCard';
 import styles from './TribeGrid.module.css';
 import { useTribes } from './TribesProvider';
@@ -16,14 +16,7 @@ export function TribeGrid({ label, dense = false, children }: TribeGridProps) {
   const { status, retry } = useTribes();
 
   if (status === 'error') {
-    return (
-      <div className={styles.error} role="alert">
-        <p>Couldn't load tribes</p>
-        <Button variant="primary" onClick={retry}>
-          Try again
-        </Button>
-      </div>
-    );
+    return <LoadError what="tribes" onRetry={retry} />;
   }
 
   const loading = status === 'loading';

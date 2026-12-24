@@ -1,0 +1,131 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(402 * var(--u) + 2 * var(--gutter));
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--safe-top) calc(var(--safe-right) + var(--gutter)) calc(var(--safe-bottom) + 24 * var(--u)) calc(var(--safe-left) + var(--gutter));
+}
+
+.add {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border: 1px solid var(--color-line-soft);
+  border-radius: 50%;
+}
+
+.add::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  margin: calc(8 * var(--u)) calc(-1 * var(--gutter)) 0;
+  padding: calc(16 * var(--u)) var(--gutter);
+  border-block: 1px solid var(--color-line-soft);
+}
+
+.me {
+  flex: none;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e9f5ff;
+}
+
+.me img {
+  display: block;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  margin: calc(8 * var(--u)) auto 0;
+}
+
+/* iOS zooms the page into inputs under 16px, so typed text is never smaller than that. */
+.input {
+  flex: 1;
+  min-width: 0;
+  height: calc(40 * var(--u));
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: max(16px, calc(14 * var(--u)));
+  font-weight: 500;
+}
+
+.input::placeholder {
+  color: var(--color-placeholder);
+  font-size: calc(14 * var(--u));
+  opacity: 1;
+}
+
+.photo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.photo:focus-within {
+  outline: 2px solid var(--color-brand);
+}
+
+.preview {
+  position: relative;
+  margin-left: calc(50 * var(--u));
+}
+
+.preview img {
+  display: block;
+  height: calc(96 * var(--u));
+  max-width: 100%;
+  border-radius: calc(12 * var(--u));
+}
+
+.preview button {
+  position: absolute;
+  top: calc(4 * var(--u));
+  right: calc(4 * var(--u));
+  border-radius: 50%;
+  background: var(--color-overlay);
+  color: var(--color-surface);
+}
+
+.submit {
+  min-height: calc(40 * var(--u));
+  margin-left: auto;
+  padding-inline: calc(20 * var(--u));
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-size: calc(14 * var(--u));
+}
+
+.submit:disabled {
+  opacity: 0.6;
+}
+
+.feed {
+  display: grid;
+  gap: calc(16 * var(--u));
+  margin-top: calc(20 * var(--u));
+}
+
+.skeleton {
+  height: calc(164 * var(--u));
+  border-radius: var(--radius-card);
+  background: #f0f0f0;
+}

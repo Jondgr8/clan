@@ -15,6 +15,18 @@
   --color-selected: #004dab; /* blue/600 */
   --color-selected-halo: #0060d633;
   --color-danger: #ee3030; /* red/500 */
+  --color-ink-soft: #3c3c3c; /* grey/800 */
+  --color-ink-secondary: #777777; /* grey/600 */
+  --color-ink-faint: #aaaaaa; /* grey/400 */
+  --color-placeholder: #bfbfbf; /* grey/300 */
+  --color-blue-100: #d3ecff;
+  --color-orange-50: #fff3eb;
+  --color-orange-300: #ffc197;
+  --color-orange: #fa7319; /* orange/500 */
+  --color-green-25: #e5fbec;
+  --color-green: #04912d; /* green/500 */
+  --color-red-50: #ffeded;
+  --color-overlay: #1a1a1a66;
   --color-scrim: #1a1a1a80;
 
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
