@@ -21,7 +21,7 @@ async function open(page: Page, path = '/') {
 }
 
 async function toQuestion(page: Page) {
-  await pass(page, 20_000);
+  await pass(page, 30_000);
   await expect(trivia(page).getByAltText('Treasure chest')).toBeVisible();
   await pass(page, 1_900);
   await expect(trivia(page).getByAltText('Open treasure chest')).toBeVisible();
@@ -38,15 +38,15 @@ async function dismiss(page: Page) {
 const setProgress = (page: Page, progress: number) =>
   page.addInitScript((value) => localStorage.setItem('tribe:v2:trivia-progress', String(value)), progress);
 
-test('appears after 20 seconds, and again 20 seconds after it is closed', async ({ page }) => {
+test('appears after 30 seconds, and again 30 seconds after it is closed', async ({ page }) => {
   await open(page);
-  await pass(page, 18_500);
+  await pass(page, 28_500);
   await expect(trivia(page)).toHaveCount(0);
   await pass(page, 1_500);
   await expect(trivia(page)).toBeVisible();
   await dismiss(page);
 
-  await pass(page, 19_000);
+  await pass(page, 29_000);
   await expect(trivia(page)).toHaveCount(0);
   await pass(page, 1_000);
   await expect(trivia(page)).toBeVisible();
@@ -61,7 +61,7 @@ test('the countdown carries on across screens', async ({ page }) => {
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL('/');
   await expect(trivia(page)).toHaveCount(0);
-  await pass(page, 4_000);
+  await pass(page, 14_000);
   await expect(trivia(page)).toBeVisible();
 });
 
@@ -107,7 +107,7 @@ test('time in a background tab does not count', async ({ page }) => {
   await pass(page, 60_000);
   await setHidden(false);
   await expect(trivia(page)).toHaveCount(0);
-  await pass(page, 8_000);
+  await pass(page, 18_000);
   await expect(trivia(page)).toHaveCount(0);
   await pass(page, 2_000);
   await expect(trivia(page)).toBeVisible();
@@ -195,7 +195,7 @@ test('a full bar is sent to a Kenyan number, which starts a new one', async ({ p
   await expect(proceed(page)).toBeDisabled();
   await phone(page).fill('+254 712 345 678');
   // Trivia never comes up over it
-  await pass(page, 30_000);
+  await pass(page, 40_000);
   await expect(page.locator('dialog')).toHaveCount(1);
   await proceed(page).click();
   await pass(page, 400);
@@ -222,7 +222,7 @@ test('a full bar is sent to a Kenyan number, which starts a new one', async ({ p
   await claimScreen(page).getByRole('button', { name: 'Done' }).click();
   await expect(claimScreen(page)).toHaveCount(0);
 
-  await pass(page, 19_000);
+  await pass(page, 29_000);
   await expect(trivia(page)).toHaveCount(0);
   await pass(page, 1_000);
   await expect(trivia(page)).toBeVisible();
@@ -333,7 +333,7 @@ test('can be closed at any point on the way in', async ({ page }) => {
   page.on('pageerror', (error) => errors.push(error));
   await open(page);
   for (const moment of [200, 1_000, 2_100, 2_800, 3_500]) {
-    await pass(page, 20_000 + moment);
+    await pass(page, 30_000 + moment);
     await dismiss(page);
   }
   expect(errors).toEqual([]);
@@ -412,7 +412,7 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
         }).toPass({ timeout: 4_000 });
       }
     };
-    await pass(page, 20_000);
+    await pass(page, 30_000);
     await fits(trivia(page).getByAltText('Treasure chest'), close(page));
     await shot('1-closed');
     await pass(page, 1_900);

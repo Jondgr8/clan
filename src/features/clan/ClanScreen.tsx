@@ -15,11 +15,13 @@ import { ClanHome } from './ClanHome';
 import { useClans } from './ClansProvider';
 import { JoinClanSheet } from './JoinClanSheet';
 import { ACCESS_LABEL, isUnderReview, needsApproval, type Clan } from './types';
+import { StreamScreen } from './StreamScreen';
+import { TopicScreen } from './TopicScreen';
 import { WelcomeScreen } from './WelcomeScreen';
 
 /** One Clan. Members see the inside; everyone else, and a chief awaiting approval, sees its details. */
-export function ClanScreen({ view = 'home' }: { view?: 'home' | 'about' | 'chats' | 'welcome' }) {
-  const { clanId } = useParams();
+export function ClanScreen({ view = 'home' }: { view?: 'home' | 'about' | 'chats' | 'welcome' | 'topic' | 'stream' }) {
+  const { clanId, itemId } = useParams();
   const { status, clans, memberships, retry } = useClans();
   const tribes = useTribes();
 
@@ -33,6 +35,13 @@ export function ClanScreen({ view = 'home' }: { view?: 'home' | 'about' | 'chats
   if (view === 'welcome') return <WelcomeScreen clan={clan} />;
   if (view === 'chats') return <ClanChats clan={clan} />;
   if (view === 'about') return <ClanDetails clan={clan} from={`/clans/${clan.id}`} />;
+  if (view === 'topic' || view === 'stream') {
+    const topic = view === 'topic' && clan.content?.topics.find(({ id }) => id === itemId);
+    const stream = view === 'stream' && clan.content?.streams.find(({ id }) => id === itemId);
+    if (topic) return <TopicScreen key={topic.id} clan={clan} topic={topic} />;
+    if (stream) return <StreamScreen key={stream.id} clan={clan} stream={stream} />;
+    return <Navigate to={`/clans/${clan.id}`} replace />;
+  }
   return <ClanHome key={clan.id} clan={clan} />;
 }
 

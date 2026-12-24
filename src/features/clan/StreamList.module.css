@@ -1,0 +1,80 @@
+.rows {
+  min-width: 0;
+}
+
+.rows section {
+  margin-inline: calc(-1 * var(--edge));
+  padding-block: calc(16 * var(--u)) calc(8 * var(--u));
+}
+
+.rows section + section {
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.rows h2 {
+  padding-inline: var(--edge);
+  color: var(--color-ink-soft);
+  font-size: calc(16 * var(--u));
+  font-weight: 800;
+  line-height: calc(18 * var(--u));
+}
+
+.rows ul {
+  display: flex;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) var(--edge) calc(4 * var(--u));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rows li {
+  flex: none;
+  width: calc(177 * var(--u));
+}
+
+.rows a {
+  display: grid;
+}
+
+.cover {
+  position: relative;
+  display: block;
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: calc(188 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--color-fill-soft);
+  /* People sit left of the middle in these covers */
+  object-fit: cover;
+  object-position: 32% center;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  margin: auto;
+  border-radius: 50%;
+  background: var(--color-scrim);
+  color: var(--color-surface);
+}
+
+.rows strong {
+  padding: calc(8 * var(--u)) calc(8 * var(--u)) 0;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: calc(18 * var(--u));
+}
+
+.facts {
+  padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+}

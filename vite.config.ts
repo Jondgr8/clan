@@ -12,12 +12,12 @@ export default defineConfig({
   build: {
     // Small portraits stay files, instead of being written into the code. The welcome screen's
     // pictures are the opposite: it shows for a moment, so they have to be there at once.
-    assetsInlineLimit: (file) => (/assets\/(people|clans|posts)\//.test(file) ? false : /assets\/welcome\//.test(file) || undefined),
+    assetsInlineLimit: (file) => (/assets\/(people|clans|posts|gallery)\//.test(file) ? false : /assets\/welcome\//.test(file) || undefined),
     rollupOptions: {
       output: {
         // Demo photos get their own folder, so the service worker can treat them differently
         assetFileNames: ({ originalFileNames }) =>
-          /assets\/(people|clans|posts)\//.test(originalFileNames[0] ?? '') ? 'photos/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]',
+          /assets\/(people|clans|posts|gallery)\//.test(originalFileNames[0] ?? '') ? 'photos/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]',
       },
     },
   },

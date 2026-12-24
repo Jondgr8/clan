@@ -1,0 +1,231 @@
+.screen {
+  --edge: max(var(--gutter), calc((100% - 560 * var(--u)) / 2));
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-canvas);
+}
+
+.bar,
+.topic {
+  padding-inline: var(--edge);
+  background: var(--color-surface);
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--safe-top);
+}
+
+.topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(8 * var(--u));
+  padding-block: calc(12 * var(--u)) calc(16 * var(--u));
+}
+
+.topic h2 {
+  color: var(--color-ink-soft);
+  font-size: calc(20 * var(--u));
+  font-weight: 800;
+  line-height: calc(28 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.text {
+  color: var(--color-ink-secondary);
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  line-height: calc(18 * var(--u));
+  white-space: pre-line;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: calc(200 * var(--u));
+  margin-block: calc(4 * var(--u));
+  border-radius: var(--radius-card);
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.comments {
+  display: grid;
+  gap: calc(16 * var(--u));
+  padding: calc(20 * var(--u)) var(--edge) 0;
+}
+
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(8 * var(--u));
+}
+
+.comment > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.photo {
+  flex: none;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e9f5ff;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin-top: calc(4 * var(--u));
+}
+
+.who {
+  overflow-wrap: anywhere;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  line-height: calc(16 * var(--u));
+}
+
+.who span {
+  color: var(--color-ink-muted);
+}
+
+.time {
+  margin-top: calc(2 * var(--u));
+  color: var(--color-ink-faint);
+  font-size: calc(10 * var(--u));
+  font-weight: 600;
+  line-height: calc(14 * var(--u));
+}
+
+.bubble {
+  margin-block: calc(8 * var(--u));
+  padding: calc(16 * var(--u));
+  border-radius: calc(4 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(4 * var(--u));
+}
+
+.actions button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border: 1px solid var(--color-line);
+  border-radius: calc(15 * var(--u));
+  background: var(--color-fill-soft);
+  color: var(--color-ink-muted);
+  font-size: calc(10 * var(--u));
+  font-weight: 700;
+  line-height: calc(16 * var(--u));
+}
+
+/* 44px-high touch target */
+.actions button::after {
+  content: '';
+  position: absolute;
+  inset: -10px -2px;
+}
+
+.actions button[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.reply {
+  transform: scaleY(-1);
+}
+
+/* Where the page scrolls to after sending, clear of the composer */
+.end {
+  flex: 1;
+  scroll-margin-bottom: calc(100 * var(--u));
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  padding: calc(16 * var(--u)) var(--edge) max(calc(20 * var(--u)), var(--safe-bottom));
+  background: linear-gradient(to top, var(--color-canvas) 60%, transparent);
+}
+
+.composer > div {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  height: calc(52 * var(--u));
+  padding: 0 calc(6 * var(--u)) 0 calc(16 * var(--u));
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 calc(4 * var(--u)) calc(48 * var(--u)) #00000017;
+}
+
+.composer > div:focus-within {
+  outline: 2px solid var(--color-brand);
+}
+
+/* iOS zooms the page into inputs under 16px, so typed text is never smaller than that. */
+.composer input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: max(16px, calc(14 * var(--u)));
+  font-weight: 500;
+}
+
+.composer input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+.composer button {
+  min-height: calc(40 * var(--u));
+  padding-inline: calc(18 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-size: calc(14 * var(--u));
+}
+
+.composer button:disabled {
+  opacity: 0.6;
+}
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .text,
+  .bubble {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+
+  .who {
+    font-size: calc(13 * var(--u));
+  }
+
+  .time,
+  .actions button {
+    font-size: calc(12 * var(--u));
+  }
+}

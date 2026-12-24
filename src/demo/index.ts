@@ -84,7 +84,12 @@ function buildClans([tribeId, list]: [string, DemoClan[]]): Clan[] {
       rules: [clan.rule, ...houseRules],
       strikes: clan.strikes ?? 3,
       holds: { topics, gallery, store, streams },
-      people: clan.people.map(([handle, name], position) => ({ handle, name, avatar: personPicture(handle), isChief: position === 0 })),
+      people: [
+        ...(clan.chief ? [{ handle: clan.chief[0], name: clan.chief[1], avatar: clanPicture(clan.slug), isChief: true }] : []),
+        ...clan.people.map(([handle, name], position) => ({ handle, name, avatar: personPicture(handle), isChief: position === 0 })),
+        ...(clan.others ?? []).map(([handle, name]) => ({ handle, name, isChief: false })),
+      ],
+      content: clan.content,
     };
   });
 }

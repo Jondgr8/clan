@@ -1,0 +1,7 @@
+.note {
+  padding-block: calc(16 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  text-align: center;
+}

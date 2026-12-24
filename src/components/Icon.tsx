@@ -44,6 +44,10 @@ import stars14 from '@/assets/icons/stars-14.svg';
 import swap from '@/assets/icons/swap.svg';
 import tick from '@/assets/icons/tick.svg';
 import upload from '@/assets/icons/upload.svg';
+import play from '@/assets/icons/play.svg';
+import reply from '@/assets/icons/reply.svg';
+import thumbsDown from '@/assets/icons/thumbs-down.svg';
+import thumbsUp from '@/assets/icons/thumbs-up.svg';
 import view from '@/assets/icons/view.svg';
 import view20 from '@/assets/icons/view-20.svg';
 import styles from './Icon.module.css';
@@ -95,6 +99,10 @@ const ICONS = {
   swap: [swap, 14, 13.17, 20],
   tick: [tick, 13.17, 10.67, 20],
   upload: [upload, 16.5, 14.83, 20],
+  play: [play, 10.33, 11, 16],
+  reply: [reply, 11.96, 9.5, 16],
+  'thumbs-down': [thumbsDown, 14.83, 12.83, 16],
+  'thumbs-up': [thumbsUp, 14.83, 12.83, 16],
   view: [view, 14.83, 10.83, 16],
   'view-20': [view20, 18.17, 13.17, 20],
 } as const;

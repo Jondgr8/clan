@@ -34,8 +34,8 @@ also configured. For a sub-path, build with `BASE_PATH=/name/`.
 
 ## Trivia
 
-`features/trivia/TriviaHost.tsx` sits in the root route and owns the only timer. Trivia appears 20 seconds
-(`TRIVIA_INTERVAL`) after the app opens, and 20 seconds after each time it closes. The countdown carries on
+`features/trivia/TriviaHost.tsx` sits in the root route and owns the only timer. Trivia appears 30 seconds
+(`TRIVIA_INTERVAL`) after the app opens, and 30 seconds after each time it closes. The countdown carries on
 across screens, pauses in a background tab, and waits if another dialog is open.
 
 - Questions: `questions.ts`. Reward: `STEPS_TO_REWARD` correct answers fill the bar (`triviaService.ts`).

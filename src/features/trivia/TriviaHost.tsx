@@ -11,7 +11,7 @@ import { Trivia } from './Trivia';
 import { advanceQuestion, claimReward, megabytes, REWARD_MB } from './triviaService';
 import { useRecurringTrigger } from './useRecurringTrigger';
 
-export const TRIVIA_INTERVAL = 20_000;
+export const TRIVIA_INTERVAL = 30_000;
 
 const anotherDialogIsOpen = () => document.querySelector('dialog[open]') !== null;
 

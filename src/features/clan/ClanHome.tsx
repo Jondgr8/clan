@@ -12,6 +12,10 @@ import styles from './ClanHome.module.css';
 import { ClanMenu } from './ClanMenu';
 import { useClans } from './ClansProvider';
 import { EventsSheet } from './EventsSheet';
+import { Gallery } from './Gallery';
+import { SampleNote } from './SampleNote';
+import { StreamList } from './StreamList';
+import { TopicList } from './TopicList';
 import type { Clan } from './types';
 
 const TABS = [
@@ -22,7 +26,7 @@ const TABS = [
   { id: 'streams', label: 'Streams' },
 ] as const;
 
-/** Nothing has been shared in any Clan yet. Each says what it will hold in its own words. */
+/** For Clans where nothing has been shared yet. Each says what it will hold in its own words. */
 function emptyTabs({ name, holds }: Clan) {
   return {
     topics: {
@@ -53,11 +57,13 @@ export function ClanHome({ clan }: { clan: Clan }) {
   const [params, setParams] = useSearchParams();
   const [sheet, setSheet] = useState<'events' | 'menu' | 'report' | 'leave' | null>(null);
   const [busy, setBusy] = useState(false);
+  const topics = clan.content?.topics.length ?? 0;
   const tab = TABS.find(({ id }) => id === params.get('tab'))?.id ?? 'topics';
   const picture = <img className={styles.sheetPicture} src={clan.avatar} width={264} height={264} alt="" />;
 
   function selectTab(id: string) {
     params.set('tab', id);
+    params.delete('album');
     setParams(params, { replace: true, preventScrollReset: true });
   }
 
@@ -107,7 +113,8 @@ export function ClanHome({ clan }: { clan: Clan }) {
             <Icon name="chevron" className={styles.right} />
           </button>
           <span>
-            <Icon name="file" />0 topics created
+            <Icon name="file" />
+            {topics} {plural(topics, 'topic')} created
           </span>
         </div>
       </div>
@@ -120,7 +127,17 @@ export function ClanHome({ clan }: { clan: Clan }) {
         ))}
       </div>
       <div id="clan-panel" role="tabpanel" aria-label={TABS.find(({ id }) => id === tab)!.label} className={styles.panel}>
-        {tab === 'members' ? <Members clan={clan} /> : <EmptyState {...emptyTabs(clan)[tab]} />}
+        {tab === 'members' ? (
+          <Members clan={clan} />
+        ) : tab === 'topics' && topics > 0 ? (
+          <TopicList clan={clan} />
+        ) : tab === 'gallery' && clan.content?.albums.length ? (
+          <Gallery albums={clan.content.albums} />
+        ) : tab === 'streams' && clan.content?.streams.length ? (
+          <StreamList clan={clan} />
+        ) : (
+          <EmptyState {...emptyTabs(clan)[tab]} />
+        )}
       </div>
 
       {sheet === 'events' && <EventsSheet onClose={() => setSheet(null)} />}
@@ -203,6 +220,7 @@ function Members({ clan }: { clan: Clan }) {
               and {unnamed.toLocaleString('en')} more {plural(unnamed, 'member')}
             </p>
           )}
+          {clan.content?.isSample && <SampleNote>Sample members, for the demo.</SampleNote>}
         </section>
       )}
     </div>

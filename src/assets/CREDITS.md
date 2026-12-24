@@ -5,6 +5,10 @@ The people pictured are models. Names, usernames and posts are made up and do no
 
 The exception is `clans/niko-na-ndiritu*.webp`: crops of the Ndiritu Muriithi campaign poster, supplied by the project owner.
 
+`gallery/` is not CC0 either. The photos come from the campaign's gallery, https://www.teamndiritumuriithi.co.ke/gallery/
+(all rights reserved by the campaign). `stream-*.webp` are the YouTube covers of the videos they open:
+G26OgrrvBC0 (Moses Sitati), rsY8tynwrBc (The Star Kenya) and opNe0-6SKO4 (KTN News Kenya).
+
 | File | Source photo |
 | --- | --- |
 | people/pastor_kariuki.webp | 25Y1Yhs_r6-5na0kxsZ0K |

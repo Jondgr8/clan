@@ -1,0 +1,141 @@
+.list {
+  margin-inline: calc(-1 * var(--edge));
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(8 * var(--u));
+  padding: calc(16 * var(--u)) var(--edge);
+}
+
+.list li + li {
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+
+.photo {
+  flex: none;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e9f5ff;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.author p {
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: calc(18 * var(--u));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author p span {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+.author time {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-ink-faint);
+  font-size: calc(12 * var(--u));
+  line-height: calc(14 * var(--u));
+}
+
+.link {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(20 * var(--u));
+}
+
+.link > span {
+  display: grid;
+  flex: 1;
+  gap: calc(6 * var(--u));
+  min-width: 0;
+  max-width: calc(480 * var(--u));
+}
+
+.link strong {
+  color: var(--color-ink-soft);
+  font-size: calc(18 * var(--u));
+  font-weight: 800;
+  line-height: calc(24 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-ink-secondary);
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  line-height: calc(18 * var(--u));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.link img {
+  flex: none;
+  width: calc(90 * var(--u));
+  height: calc(70 * var(--u));
+  border-radius: calc(4 * var(--u));
+  object-fit: cover;
+}
+
+.counts {
+  display: flex;
+  gap: calc(16 * var(--u));
+  margin-top: calc(4 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  line-height: calc(18 * var(--u));
+}
+
+.counts > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+}
+
+/* 44px touch target */
+.counts button::after {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+.counts button[aria-pressed='true'] {
+  color: var(--color-danger);
+}
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .text {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+
+  .counts {
+    font-size: calc(13 * var(--u));
+  }
+}

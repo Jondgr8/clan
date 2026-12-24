@@ -31,6 +31,8 @@ export const router = createBrowserRouter(
         { path: '/clans/:clanId', element: <ClanScreen /> },
         { path: '/clans/:clanId/about', element: <ClanScreen view="about" /> },
         { path: '/clans/:clanId/chats', element: <ClanScreen view="chats" /> },
+        { path: '/clans/:clanId/topics/:itemId', element: <ClanScreen view="topic" /> },
+        { path: '/clans/:clanId/streams/:itemId', element: <ClanScreen view="stream" /> },
         { path: '/clans/:clanId/welcome', element: <ClanScreen view="welcome" /> },
         { path: '*', element: <Navigate to="/" replace /> },
       ],

@@ -1,3 +1,4 @@
+import * as ndiritu from './ndiritu';
 import type { DemoClan } from './types';
 
 export const education: DemoClan[] = [
@@ -59,11 +60,14 @@ export const education: DemoClan[] = [
 
 export const government: DemoClan[] = [
   {
-    // A real campaign, with its own poster: no made-up members, posts or numbers.
-    slug: 'niko-na-ndiritu', name: 'Niko na Ndiritu', access: 'free', members: 1, createdOn: '2026-12-24',
+    // A real campaign, with its own poster. What is real inside it, and what is not: see ndiritu.ts.
+    slug: 'niko-na-ndiritu', name: 'Niko na Ndiritu', access: 'free', members: ndiritu.members.length + 2, createdOn: '2026-12-24',
     description: 'For everyone backing Ndiritu Muriithi for Governor of Laikipia in 2027. Join the team: www.teamndiritumuriithi.co.ke',
     rule: 'Check that something is true before you share it.',
     people: [],
+    chief: ndiritu.chief,
+    others: ndiritu.members,
+    content: ndiritu.content,
   },
 ];
 

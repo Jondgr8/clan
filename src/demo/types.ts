@@ -15,4 +15,9 @@ export interface DemoClan extends Pick<Clan, 'name' | 'description' | 'access' |
   rule: string;
   /** The Clan Chief first, then a member. Empty for a Clan of real people. */
   people: [chief: DemoPerson, ...members: DemoPerson[]] | [];
+  /** A Clan Chief who goes by the Clan's own picture, when `people` is empty. */
+  chief?: [handle: string, name: string];
+  /** Members without a photo or a post in the general chat. */
+  others?: [handle: string, name: string][];
+  content?: Clan['content'];
 }

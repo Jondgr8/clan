@@ -26,9 +26,64 @@ export interface Clan {
   /** What its topics, gallery, store and streams will hold, for as long as they are empty. */
   holds?: { topics: string; gallery: string; store: string; streams: string };
   /** The members the app knows by name, the Clan Chief first. */
-  people?: { name: string; handle: string; avatar: string; isChief: boolean }[];
+  people?: { name: string; handle: string; avatar?: string; isChief: boolean }[];
+  /** What its members have shared. Without it, every tab is empty. */
+  content?: ClanContent;
   /** Timestamp. Set on clans this person created, which makes them the Clan Chief. */
   submittedAt?: number;
+}
+
+export interface Comment {
+  id: string;
+  author: string;
+  /** Empty for you. */
+  handle: string;
+  text: string;
+  /** Milliseconds since the epoch. */
+  postedAt: number;
+  up: number;
+  down: number;
+}
+
+/** Posted by the Clan Chief. */
+export interface Topic {
+  id: string;
+  title: string;
+  text: string;
+  image: string;
+  postedAt: number;
+  likes: number;
+  /** Oldest first. */
+  comments: Comment[];
+}
+
+export interface Album {
+  id: string;
+  /** Short, to fit on its folder. */
+  label: string;
+  name: string;
+  photos: { src: string; alt: string }[];
+}
+
+export interface Stream {
+  id: string;
+  youtubeId: string;
+  kind: 'Documentary' | 'Interview';
+  title: string;
+  text: string;
+  /** Who published it. */
+  by: string;
+  year: number;
+  length: string;
+  cover: string;
+}
+
+export interface ClanContent {
+  /** Its members and their words are made up, which the app then says. */
+  isSample: boolean;
+  topics: Topic[];
+  albums: Album[];
+  streams: Stream[];
 }
 
 /** There is no Admin to approve new clans yet, so approval arrives by itself after this long. */
