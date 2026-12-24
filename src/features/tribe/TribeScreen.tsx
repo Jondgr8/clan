@@ -1,55 +1,29 @@
 import { Screen } from '@/components/Screen';
 import { useToast } from '@/components/Toast';
 import { AddTribeCard } from './AddTribeCard';
-import { TribeCard, TribeCardSkeleton } from './TribeCard';
-import styles from './TribeScreen.module.css';
-import type { Tribe } from './types';
-import { useTribes } from './useTribes';
+import { TribeCard } from './TribeCard';
+import { TribeGrid } from './TribeGrid';
+import { useTribes } from './TribesProvider';
+import { displayName, type Tribe } from './types';
 
-const singleLine = (name: string) => name.replace('\n', ' ');
-
+/** Figma 22096:109004. The tribes you have joined. */
 export function TribeScreen() {
-  const { status, tribes, retry, add, remove } = useTribes();
+  const { tribes, joinedIds } = useTribes();
   const showToast = useToast();
+  const joined = joinedIds.flatMap((id) => tribes.find((tribe) => tribe.id === id) ?? []);
 
   // Replace with navigation once the tribe detail design is supplied.
-  const openTribe = (tribe: Tribe) => showToast(`${singleLine(tribe.name)} is coming soon`);
-
-  async function addTribe(name: string) {
-    const tribe = await add(name);
-    showToast(`${tribe.name} added`, { label: 'Undo', onSelect: () => remove(tribe.id) });
-  }
+  const openTribe = (tribe: Tribe) => showToast(`${displayName(tribe)} is coming soon`);
 
   return (
     // "Find you people" is the supplied copy, kept verbatim.
     <Screen title="Tribe" subtitle="Find you people, find your tribe">
-      {status === 'error' ? (
-        <div className={styles.error} role="alert">
-          <p>Couldn't load tribes</p>
-          <button type="button" className={styles.retry} onClick={retry}>
-            Try again
-          </button>
-        </div>
-      ) : (
-        <ul className={styles.grid} aria-label="Tribes" aria-busy={status === 'loading'}>
-          {status === 'loading'
-            ? Array.from({ length: 6 }, (_, i) => (
-                <li key={i}>
-                  <TribeCardSkeleton />
-                </li>
-              ))
-            : tribes.map((tribe) => (
-                <li key={tribe.id}>
-                  <TribeCard tribe={tribe} onSelect={openTribe} />
-                </li>
-              ))}
-          {status === 'ready' && (
-            <li key="add">
-              <AddTribeCard existingNames={tribes.map((tribe) => singleLine(tribe.name))} onAdd={addTribe} />
-            </li>
-          )}
-        </ul>
-      )}
+      <TribeGrid label="Your tribes">
+        {joined.map((tribe) => (
+          <TribeCard key={tribe.id} tribe={tribe} onSelect={openTribe} />
+        ))}
+        <AddTribeCard />
+      </TribeGrid>
     </Screen>
   );
 }

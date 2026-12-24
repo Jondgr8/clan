@@ -1,13 +1,14 @@
-export const TINTS = ['blue', 'yellow', 'orange', 'purple', 'clay'] as const;
-export type Tint = (typeof TINTS)[number];
-
 export interface Tribe {
   id: string;
-  /** A line break is honoured, as in the design's two-line names. */
+  /** A line break is honoured, as in the design. */
   name: string;
   clans: number;
   members: number;
-  tint: Tint;
-  /** Absent for tribes people add themselves. */
-  illustration?: string;
+  /** Card panel colour. */
+  tint: string;
+  illustration: string;
+  /** Illustration size as a share of the panel height. Most are 90%. */
+  illustrationScale?: number;
 }
+
+export const displayName = (tribe: Tribe) => tribe.name.replace('\n', ' ');

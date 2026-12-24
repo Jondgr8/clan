@@ -15,8 +15,7 @@ body {
   min-height: 100dvh;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* a touch over Medium, matching how the design tool renders it */
-  font-weight: 540;
+  font-weight: 600;
   /* the design uses the "fi" ligature, which CSS drops once letter-spacing is set */
   font-feature-settings: 'liga' 1;
   -webkit-font-smoothing: antialiased;
@@ -43,6 +42,11 @@ input {
   color: inherit;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 button {
   padding: 0;
   border: 0;
@@ -54,6 +58,10 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 .visually-hidden {

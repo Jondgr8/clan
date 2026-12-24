@@ -1,0 +1,53 @@
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-surface);
+  color: inherit;
+  animation: slide-up 0.32s var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: var(--color-scrim);
+  animation: fade 0.2s;
+}
+
+.content {
+  padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(var(--safe-bottom) + 40 * var(--u));
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    width: calc(402 * var(--u));
+    margin: auto;
+    border-radius: var(--radius-sheet);
+    animation-name: rise;
+  }
+
+  .content {
+    padding-bottom: calc(24 * var(--u));
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

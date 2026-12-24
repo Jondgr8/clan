@@ -1,60 +1,74 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const cards = (page: Page) => page.getByRole('list', { name: 'Tribes' }).getByRole('listitem');
-const input = (page: Page) => page.getByRole('textbox', { name: 'Tribe name' });
+const cards = (page: Page) => page.getByRole('list').getByRole('listitem');
+const card = (page: Page, name: string) => page.getByRole('button', { name });
+const imagesLoaded = (page: Page) =>
+  page.locator('img').evaluateAll((els) => els.every((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0));
 
-async function addTribe(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Add tribe' }).click();
-  await input(page).fill(name);
-  await input(page).press('Enter');
-}
-
-test('shows the five supplied tribes and the add tile', async ({ page }) => {
+test('Tribe shows joined tribes and opens Join tribe', async ({ page }) => {
   await page.goto('/');
-  for (const name of ['Education', 'Government', 'Transportation & Logistics', 'Faith based & Non-profit', 'Real Estate', 'Add tribe']) {
-    await expect(page.getByRole('button', { name })).toBeVisible();
-  }
-  await expect(page.getByText('12 Clans')).toHaveCount(5);
-  const loaded = await page.locator('img').evaluateAll((els) => els.every((el) => (el as HTMLImageElement).naturalWidth > 0));
-  expect(loaded).toBe(true);
+  await expect(cards(page)).toHaveCount(6);
+  await card(page, 'Faith based & Non-profit').click();
+  await expect(page.getByRole('status')).toHaveText('Faith based & Non-profit is coming soon');
+  await page.getByRole('link', { name: 'Add tribe' }).click();
+  await expect(page).toHaveURL('/join');
+  await expect(page.getByRole('heading', { name: 'Discover more communities' })).toBeVisible();
+  await expect(cards(page)).toHaveCount(16);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(5);
+  await expect.poll(() => imagesLoaded(page)).toBe(true);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/');
 });
 
-test('a card responds when tapped', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Transportation' }).click();
-  await expect(page.getByRole('status')).toHaveText('Transportation & Logistics is coming soon');
+test('Back works when Join tribe is opened directly', async ({ page }) => {
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/');
 });
 
-test('adds a tribe, keeps it after reload, and undoes', async ({ page }) => {
-  await page.goto('/');
-  await addTribe(page, '  Health   Care ');
-  await expect(page.getByRole('button', { name: /Health Care.*0 Clans.*1 Member$/ })).toBeVisible();
+test('joining a tribe adds it to Tribe and survives a reload', async ({ page }) => {
+  await page.goto('/join');
+  await card(page, 'Sports').click();
+  await expect(card(page, 'Sports')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('status')).toHaveText('Joined Sports');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(card(page, 'Sports')).toBeVisible();
   await page.reload();
-  await expect(cards(page).filter({ hasText: 'Health Care' })).toBeVisible();
-
-  await addTribe(page, 'Sports');
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(cards(page).filter({ hasText: 'Sports' })).toHaveCount(0);
-  await page.reload();
-  await expect(cards(page).filter({ hasText: 'Health Care' })).toBeVisible();
-  await expect(cards(page).filter({ hasText: 'Sports' })).toHaveCount(0);
+  await expect(card(page, 'Sports')).toBeVisible();
 });
 
-test('validates the name and can be cancelled', async ({ page }) => {
+test('leaving asks first; staying, Escape and the backdrop cancel', async ({ page }) => {
+  await page.goto('/join');
+  const education = card(page, 'Education');
+  const sheet = page.getByRole('dialog', { name: 'Leave Education?' });
+
+  await education.click();
+  await page.getByRole('button', { name: 'Stay in tribe' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(education).toBeFocused();
+
+  await education.click();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+
+  await education.click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(sheet).toHaveCount(0);
+  await expect(education).toHaveAttribute('aria-pressed', 'true');
+
+  await education.click();
+  await page.getByRole('button', { name: 'Leave tribe' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(education).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/');
-  await addTribe(page, ' ');
-  await expect(page.getByRole('alert')).toHaveText('Enter a tribe name');
-  await input(page).fill('real estate');
-  await page.getByRole('button', { name: 'Add tribe' }).click();
-  await expect(page.getByRole('alert')).toHaveText('That tribe already exists');
-  await input(page).press('Escape');
-  await expect(input(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Add tribe' })).toBeFocused();
+  await expect(cards(page)).toHaveCount(5);
+  await expect(education).toHaveCount(0);
 });
 
 test('simulated states: loading, error, empty, failed save', async ({ page }) => {
   await page.goto('/?state=loading');
-  await expect(page.getByRole('list', { name: 'Tribes' })).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByRole('list')).toHaveAttribute('aria-busy', 'true');
 
   await page.goto('/?state=error');
   await page.getByRole('button', { name: 'Try again' }).click();
@@ -62,28 +76,34 @@ test('simulated states: loading, error, empty, failed save', async ({ page }) =>
 
   await page.goto('/?state=empty');
   await expect(cards(page)).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Add tribe' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add tribe' })).toBeVisible();
 
-  await page.goto('/?state=save-error');
-  await addTribe(page, 'Sports');
-  await expect(page.getByRole('alert')).toHaveText("Couldn't add. Try again");
-  await expect(input(page)).toHaveValue('Sports');
+  await page.goto('/join?state=save-error');
+  await card(page, 'Sports').click();
+  await expect(page.getByRole('status')).toContainText("Couldn't join Sports");
+  await expect(card(page, 'Sports')).toHaveAttribute('aria-pressed', 'false');
+  await card(page, 'Education').click();
+  await page.getByRole('button', { name: 'Leave tribe' }).click();
+  await expect(page.getByRole('status')).toContainText("Couldn't leave Education");
+  await expect(card(page, 'Education')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('unknown URLs return to the Tribe screen', async ({ page }) => {
   await page.goto('/nowhere');
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Tribe' })).toBeVisible();
 });
 
-for (const [width, height, columns] of [[320, 568, 2], [402, 874, 2], [768, 1024, 3], [1440, 900, 3], [2560, 1440, 3]]) {
-  test(`fits ${width}x${height} in ${columns} columns`, async ({ page }) => {
+for (const [width, height, home, join] of [[320, 568, 2, 2], [402, 874, 2, 2], [768, 1024, 3, 3], [1440, 900, 3, 4], [2560, 1440, 3, 4]]) {
+  test(`fits ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await expect(cards(page)).toHaveCount(6);
-    const tops = await cards(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    expect(tops.filter((top) => top === tops[0])).toHaveLength(columns);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    for (const [url, count, columns] of [['/', 6, home], ['/join', 16, join]] as const) {
+      await page.goto(url);
+      await expect(page.getByRole('list')).toHaveAttribute('aria-busy', 'false');
+      await expect(cards(page)).toHaveCount(count);
+      const tops = await cards(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      expect(tops.filter((top) => top === tops[0])).toHaveLength(columns);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
   });
 }
 
@@ -97,7 +117,7 @@ test('is installable and works offline', async ({ page, context }) => {
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Education' })).toBeVisible();
-  const loaded = await page.locator('img').evaluateAll((els) => els.every((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0));
-  expect(loaded).toBe(true);
+  await page.getByRole('link', { name: 'Add tribe' }).click();
+  await expect(cards(page)).toHaveCount(16);
+  await expect.poll(() => imagesLoaded(page)).toBe(true);
 });

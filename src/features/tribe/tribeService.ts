@@ -1,50 +1,30 @@
 import { demoState, wait } from '@/lib/simulate';
 import { readStored, writeStored } from '@/lib/storage';
-import { seedTribes } from './seed';
-import { TINTS, type Tribe } from './types';
+import { catalogue, initiallyJoined } from './catalogue';
+import type { Tribe } from './types';
 
-/* The only module that knows where tribes come from. Swap these three
+/* The only module that knows where tribes come from. Swap these two
    functions for API calls when a backend exists; the UI will not change. */
 
-const KEY = 'added-tribes';
+const KEY = 'joined-tribes';
 
-const isTribe = (value: unknown): value is Tribe => {
-  const t = value as Partial<Tribe> | null;
-  return (
-    typeof t === 'object' && t !== null &&
-    typeof t.id === 'string' && typeof t.name === 'string' &&
-    typeof t.clans === 'number' && typeof t.members === 'number' &&
-    TINTS.includes(t.tint as Tribe['tint'])
-  );
-};
-const isTribeList = (value: unknown): value is Tribe[] => Array.isArray(value) && value.every(isTribe);
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((id) => typeof id === 'string');
 
-const readAdded = () => readStored<Tribe[]>(KEY, [], isTribeList);
+const readJoined = () => readStored(KEY, initiallyJoined, isIdList);
 
-export async function fetchTribes(): Promise<Tribe[]> {
+export async function fetchTribes(): Promise<{ tribes: Tribe[]; joinedIds: string[] }> {
   const state = demoState();
   if (state === 'loading') return new Promise(() => {});
   await wait(450);
   if (state === 'error') throw new Error('Simulated failure');
-  if (state === 'empty') return [];
-  return [...seedTribes, ...readAdded()];
+  return { tribes: catalogue, joinedIds: state === 'empty' ? [] : readJoined() };
 }
 
-export async function createTribe(name: string): Promise<Tribe> {
-  await wait(600);
+/** Joins or leaves a tribe. */
+export async function saveMembership(id: string, joined: boolean): Promise<void> {
+  await wait(350);
   if (demoState() === 'save-error') throw new Error('Simulated failure');
-  const added = readAdded();
-  const tribe: Tribe = {
-    id: `added-${Date.now().toString(36)}`,
-    name,
-    clans: 0,
-    members: 1,
-    tint: TINTS[added.length % TINTS.length],
-  };
-  writeStored(KEY, [...added, tribe]);
-  return tribe;
-}
-
-export function deleteTribe(id: string): void {
-  writeStored(KEY, readAdded().filter((tribe) => tribe.id !== id));
+  const others = readJoined().filter((other) => other !== id);
+  writeStored(KEY, joined ? [...others, id] : others);
 }

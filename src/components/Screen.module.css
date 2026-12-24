@@ -3,33 +3,38 @@
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   min-height: 100dvh;
   margin-inline: auto;
-  padding-top: calc(var(--safe-top) + 17 * var(--u));
-  padding-bottom: calc(var(--safe-bottom) + 32 * var(--u));
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--safe-bottom) + 41 * var(--u));
   padding-left: calc(var(--safe-left) + var(--gutter));
   padding-right: calc(var(--safe-right) + var(--gutter));
 }
 
 .header {
-  margin-bottom: calc(20 * var(--u));
+  padding-block: calc(16 * var(--u)) calc(24 * var(--u));
+}
+
+/* Below a top bar the design leaves 26pt, not 24. */
+.screen > div + .header {
+  padding-bottom: calc(26 * var(--u));
 }
 
 .title {
-  font-size: var(--text-title);
-  font-weight: 680;
-  line-height: calc(26 * var(--u));
-  letter-spacing: -0.025em;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: calc(28 * var(--u));
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
-  margin-top: calc(3 * var(--u));
+  margin-top: calc(4 * var(--u));
   color: var(--color-ink-muted);
-  font-size: var(--text-subtitle);
-  line-height: calc(24 * var(--u));
-  letter-spacing: -0.017em;
+  font-size: calc(16 * var(--u));
+  line-height: calc(18 * var(--u));
+  letter-spacing: -0.02em;
 }
 
 @media (min-width: 1024px) {
   .screen {
-    padding-top: calc(var(--safe-top) + 36 * var(--u));
+    padding-top: calc(var(--safe-top) + 20 * var(--u));
   }
 }

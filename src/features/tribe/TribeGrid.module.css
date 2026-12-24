@@ -4,6 +4,10 @@
   gap: var(--grid-gap);
 }
 
+.grid[data-dense] {
+  grid-template-columns: repeat(var(--grid-columns-dense), minmax(0, 1fr));
+}
+
 .error {
   display: flex;
   flex-direction: column;
@@ -11,14 +15,4 @@
   gap: 16px;
   padding-block: 25vh;
   font-size: 16px;
-  letter-spacing: -0.02em;
-}
-
-.retry {
-  min-height: 44px;
-  padding-inline: 24px;
-  border-radius: 22px;
-  background: var(--color-brand);
-  color: var(--color-surface);
-  font-size: 14px;
 }

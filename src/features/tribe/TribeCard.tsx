@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { compactCount, plural } from '@/lib/format';
 import styles from './TribeCard.module.css';
 import type { Tribe } from './types';
@@ -5,19 +6,30 @@ import type { Tribe } from './types';
 interface TribeCardProps {
   tribe: Tribe;
   onSelect: (tribe: Tribe) => void;
+  /** Set where membership can be toggled: joined tribes are outlined. */
+  joined?: boolean;
+  busy?: boolean;
 }
 
-export function TribeCard({ tribe, onSelect }: TribeCardProps) {
+export function TribeCard({ tribe, onSelect, joined, busy = false }: TribeCardProps) {
   return (
-    <button type="button" className={styles.card} onClick={() => onSelect(tribe)}>
-      <span className={styles.panel} data-tint={tribe.tint}>
-        {tribe.illustration ? (
-          <img className={styles.illustration} src={tribe.illustration} alt="" draggable={false} />
-        ) : (
-          <span className={styles.initial} aria-hidden="true">
-            {[...tribe.name][0]?.toUpperCase()}
-          </span>
-        )}
+    <button
+      type="button"
+      className={styles.card}
+      aria-pressed={joined}
+      aria-busy={busy || undefined}
+      onClick={() => !busy && onSelect(tribe)}
+    >
+      <span className={styles.panel} style={{ background: tribe.tint }}>
+        <img
+          className={styles.illustration}
+          style={{ '--scale': tribe.illustrationScale } as CSSProperties}
+          src={tribe.illustration}
+          width={640}
+          height={640}
+          alt=""
+          draggable={false}
+        />
       </span>
       <span className={styles.body}>
         <span className={styles.name}>{tribe.name}</span>
