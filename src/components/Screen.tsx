@@ -14,11 +14,13 @@ export function Screen({ topBar, title, subtitle, children }: ScreenProps) {
   const Heading = topBar ? 'h2' : 'h1';
   return (
     <main className={styles.screen}>
-      {topBar}
-      <header className={styles.header}>
-        <Heading className={styles.title}>{title}</Heading>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-      </header>
+      <div className={topBar ? styles.pinned : undefined}>
+        {topBar}
+        <header className={styles.header}>
+          <Heading className={styles.title}>{title}</Heading>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        </header>
+      </div>
       {children}
     </main>
   );

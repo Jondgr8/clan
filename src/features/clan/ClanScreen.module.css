@@ -65,6 +65,11 @@
   padding: calc(44 * var(--u)) var(--edge) calc(24 * var(--u));
 }
 
+.name,
+.description {
+  overflow-wrap: anywhere;
+}
+
 .name {
   font-size: calc(16 * var(--u));
   font-weight: 700;
@@ -233,5 +238,23 @@
 
   .actions button {
     padding-inline: calc(8 * var(--u));
+  }
+}
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .badge {
+    font-size: calc(13 * var(--u));
+    line-height: calc(16 * var(--u));
+  }
+
+  .description {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+
+  .facts span:not([aria-hidden]) {
+    font-size: calc(13 * var(--u));
+    line-height: calc(16 * var(--u));
   }
 }

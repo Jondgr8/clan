@@ -12,8 +12,7 @@ export function TribeScreen() {
   const joined = joinedIds.flatMap((id) => tribes.find((tribe) => tribe.id === id) ?? []);
 
   return (
-    // "Find you people" is the supplied copy, kept verbatim.
-    <Screen title="Tribe" subtitle="Find you people, find your tribe">
+    <Screen title="Tribe" subtitle="Find your people, find your tribe">
       <TribeGrid label="Your tribes">
         {joined.map((tribe) => (
           <TribeCard key={tribe.id} tribe={tribe} onSelect={() => navigate(`/tribes/${tribe.id}`)} />

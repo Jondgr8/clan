@@ -7,7 +7,7 @@ const imagesLoaded = (page: Page) =>
 
 test('Tribe shows joined tribes and opens Join tribe', async ({ page }) => {
   await page.goto('/');
-  await expect(cards(page)).toHaveCount(6);
+  await expect(cards(page)).toHaveCount(4);
   await card(page, 'Faith based & Non-profit').click();
   await expect(page).toHaveURL('/tribes/faith');
   await expect(page.getByRole('heading', { name: 'Faith based & Non-profit' })).toBeVisible();
@@ -16,7 +16,7 @@ test('Tribe shows joined tribes and opens Join tribe', async ({ page }) => {
   await expect(page).toHaveURL('/join');
   await expect(page.getByRole('heading', { name: 'Discover more communities' })).toBeVisible();
   await expect(cards(page)).toHaveCount(16);
-  await expect(page.locator('[aria-pressed=true]')).toHaveCount(5);
+  await expect(page.locator('[aria-pressed=true]')).toHaveCount(3);
   await expect.poll(() => imagesLoaded(page)).toBe(true);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL('/');
@@ -72,7 +72,7 @@ test('leaving asks first; staying, Escape and the backdrop cancel', async ({ pag
   await expect(sheet).toHaveCount(0);
   await expect(education).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/');
-  await expect(cards(page)).toHaveCount(5);
+  await expect(cards(page)).toHaveCount(3);
   await expect(education).toHaveCount(0);
 });
 
@@ -107,7 +107,7 @@ test('unknown URLs return to the Tribe screen', async ({ page }) => {
 for (const [width, height, home, join] of [[320, 568, 2, 2], [402, 874, 2, 2], [768, 1024, 3, 3], [1440, 900, 3, 4], [2560, 1440, 3, 4]]) {
   test(`fits ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const [url, count, columns] of [['/', 6, home], ['/join', 16, join]] as const) {
+    for (const [url, count, columns] of [['/', 4, home], ['/join', 16, join]] as const) {
       await page.goto(url);
       await expect(page.getByRole('list')).toHaveAttribute('aria-busy', 'false');
       await expect(cards(page)).toHaveCount(count);
@@ -131,4 +131,38 @@ test('is installable and works offline', async ({ page, context }) => {
   await page.getByRole('link', { name: 'Add tribe' }).click();
   await expect(cards(page)).toHaveCount(16);
   await expect.poll(() => imagesLoaded(page)).toBe(true);
+});
+
+test('headers stay in view while scrolling, and phone text is readable and fits', async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 402, 430]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const [url, pinned] of [['/', []], ['/join', ['Join tribe', 'Discover more communities']], ['/tribes/education', ['Education']], ['/tribes/education?tab=requests', ['Education']]] as const) {
+      await page.goto(url);
+      await expect(page.locator('main img').nth(3)).toBeVisible();
+      await expect(page.locator('main [aria-busy=true]')).toHaveCount(0);
+      const problems = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main *')].flatMap((el) => {
+          const own = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim());
+          if (!own) return [];
+          const small = parseFloat(getComputedStyle(el).fontSize) < 11;
+          const box = el.closest('li')?.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const wide = box && range.getBoundingClientRect().right > box.right - 6;
+          return small || wide ? [`${small ? 'small' : 'wide'}: ${el.textContent}`] : [];
+        }),
+      );
+      expect(problems, `${width} ${url}`).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, 400));
+      for (const name of pinned) {
+        await expect(page.getByRole('heading', { name })).toBeInViewport({ ratio: 1 });
+      }
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pin-${width}-${url.replace(/\W/g, '')}.png` });
+    }
+  }
+  await page.goto('/join');
+  await expect(page.getByRole('list')).toHaveAttribute('aria-busy', 'false');
+  const counts = await page.getByRole('list').locator('[class*=meta]').allTextContents();
+  expect(new Set(counts.map((text) => text.match(/^[\d.k]+/)![0])).size).toBe(16);
+  expect(new Set(counts.map((text) => text.match(/Clans([\d.k]+)/)![1])).size).toBe(16);
 });

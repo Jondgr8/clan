@@ -14,7 +14,13 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(16 * var(--u));
-  padding-block: calc(14 * var(--u));
+  /* Stays in view while the rest scrolls under it */
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: calc(-1 * var(--safe-top)) calc(-1 * var(--gutter)) 0;
+  padding: calc(var(--safe-top) + 14 * var(--u)) var(--gutter) calc(14 * var(--u));
+  background: var(--color-canvas);
 }
 
 .heading {
@@ -221,5 +227,23 @@
 
   .actions button {
     flex: 0 1 calc(360 * var(--u));
+  }
+}
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .chatText {
+    font-size: calc(13 * var(--u));
+    line-height: calc(17 * var(--u));
+  }
+
+  .tabs button {
+    font-size: calc(13 * var(--u));
+    line-height: calc(16 * var(--u));
+  }
+
+  .filters button {
+    font-size: calc(13 * var(--u));
+    line-height: calc(16 * var(--u));
   }
 }

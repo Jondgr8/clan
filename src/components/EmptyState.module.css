@@ -31,3 +31,11 @@
   font-weight: 400;
   line-height: calc(18 * var(--u));
 }
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .text {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+}

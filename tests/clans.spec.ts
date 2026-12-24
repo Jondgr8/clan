@@ -70,9 +70,9 @@ test('the switcher moves between tribes and joins new ones', async ({ page }) =>
   await page.goto('/');
   await page.getByRole('button', { name: 'Education' }).click();
   await page.getByRole('heading', { name: 'Education' }).getByRole('button').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'FMCG' }).click();
-  await expect(page).toHaveURL('/tribes/fmcg');
-  await page.getByRole('heading', { name: 'FMCG' }).getByRole('button').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Faith based & Non-profit' }).click();
+  await expect(page).toHaveURL('/tribes/faith');
+  await page.getByRole('heading', { name: 'Faith based & Non-profit' }).getByRole('button').click();
   await page.getByRole('button', { name: 'Join Sports' }).click();
   await page.getByRole('dialog', { name: 'Join Sports' }).getByRole('button', { name: 'Join tribe' }).click();
   await expect(page).toHaveURL('/tribes/sports');
@@ -127,7 +127,7 @@ test('simulated loading and error', async ({ page }) => {
 for (const [width, height] of [[320, 568], [402, 874], [768, 1024], [1440, 900], [2560, 1440]]) {
   test(`tribe, clan and chat fit ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const url of ['/tribes/education', '/tribes/healthcare', '/tribes/education?tab=requests', '/clans/education-2', '/clans/education-4', '/clans/education-5', '/tribes/healthcare/chat']) {
+    for (const url of ['/tribes/education', '/tribes/real-estate', '/tribes/education?tab=requests', '/clans/education-2', '/clans/education-4', '/clans/education-5', '/tribes/real-estate/chat']) {
       await page.goto(url);
       await expect(page.locator('main:not([aria-busy=true]) img').first()).toBeVisible();
       await page.waitForTimeout(500);

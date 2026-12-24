@@ -105,11 +105,32 @@ export const members: Member[] = Object.entries(byTribe).flatMap(([tribeId, list
   ),
 );
 
+/** How many Clans each Tribe has in all. The app holds the six in `byTribe`. */
+const CLAN_TOTALS: Record<string, number> = {
+  education: 48,
+  government: 17,
+  energy: 14,
+  faith: 39,
+  'real-estate': 26,
+  healthcare: 34,
+  arts: 45,
+  banking: 31,
+  sports: 52,
+  agriculture: 28,
+  tech: 57,
+  fmcg: 19,
+  hospitality: 23,
+  food: 36,
+  professional: 21,
+  domestic: 12,
+};
+
 /** A Tribe's size. People who are in several of its Clans count once. */
 export function tribeCounts(tribeId: string) {
-  const list = byTribe[tribeId];
-  const places = list.reduce((sum, { members }) => sum + members, 0);
-  return { clans: list.length, members: Math.round(places * (0.78 + steady(tribeId) * 0.14)) };
+  const clans = CLAN_TOTALS[tribeId];
+  const places = byTribe[tribeId].reduce((sum, { members }) => sum + members, 0);
+  // The Clans beyond those six are smaller, so the total grows more slowly than their number
+  return { clans, members: Math.round(places * Math.sqrt(clans / 6) * (0.78 + steady(tribeId) * 0.14)) };
 }
 
 /** Minutes ago, newest first. */
@@ -150,7 +171,4 @@ export const initialMemberships: Memberships = {
   'faith-2': { status: 'member', requestedOn: '2026-12-02', decidedOn: '2026-12-03' },
   'real-estate-2': { status: 'member', requestedOn: '2026-11-28', decidedOn: '2026-11-30' },
   'real-estate-4': { status: 'pending', requestedOn: '2026-12-21' },
-  'healthcare-3': { status: 'member' },
-  'healthcare-2': { status: 'pending', requestedOn: '2026-12-23' },
-  'fmcg-6': { status: 'member' },
 };

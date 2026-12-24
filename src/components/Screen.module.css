@@ -13,9 +13,19 @@
   padding-block: calc(16 * var(--u)) calc(24 * var(--u));
 }
 
-/* Below a top bar the design leaves 26pt, not 24. */
-.screen > div + .header {
-  padding-bottom: calc(26 * var(--u));
+/* The top bar and heading stay in view while the rest scrolls under them. */
+.pinned {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: calc(-1 * var(--safe-top)) calc(-1 * var(--gutter)) calc(14 * var(--u));
+  padding: var(--safe-top) var(--gutter) 0;
+  background: var(--color-canvas);
+}
+
+/* Below a top bar the design leaves 26pt, not 24: 12 here and 14 under the pinned part. */
+.pinned .header {
+  padding-bottom: calc(12 * var(--u));
 }
 
 .title {

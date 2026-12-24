@@ -103,3 +103,16 @@
 .save {
   margin-left: auto;
 }
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .time {
+    font-size: calc(12 * var(--u));
+    line-height: calc(14 * var(--u));
+  }
+
+  .footer {
+    font-size: calc(13 * var(--u));
+    line-height: calc(16 * var(--u));
+  }
+}

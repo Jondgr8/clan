@@ -39,5 +39,5 @@ const tribes: Omit<Tribe, 'clans' | 'members'>[] = [
 
 export const catalogue: Tribe[] = tribes.map((tribe) => ({ ...tribe, ...tribeCounts(tribe.id) }));
 
-/** The tribes outlined as joined in that frame. */
-export const initiallyJoined = ['education', 'faith', 'real-estate', 'healthcare', 'fmcg'];
+/** Every new user starts with these three; the rest are joined from Join tribe. */
+export const initiallyJoined = ['education', 'faith', 'real-estate'];

@@ -91,3 +91,8 @@ html:has(dialog[open]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keeps what gets keyboard focus clear of a pinned header. */
+html {
+  scroll-padding-top: calc(var(--safe-top) + 132 * var(--u));
+}
