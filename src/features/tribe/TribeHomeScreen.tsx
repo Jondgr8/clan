@@ -36,6 +36,12 @@ const TABS = [
   { id: 'requests', label: 'Join requests' },
 ] as const;
 
+const EMPTY = {
+  all: { title: 'No Clans here yet', text: 'There are no Clans here yet. Check back soon or be the first to create one.' },
+  mine: { title: 'You haven’t joined any Clans yet', text: 'Join one from All Clans, or create your own.' },
+  requests: { title: 'No join requests yet', text: 'Requests you send to join a Clan will show up here.' },
+};
+
 function TribeHome({ tribe }: { tribe: Tribe }) {
   const { busyIds, save } = useMembership();
   const navigate = useNavigate();
@@ -133,11 +139,8 @@ function Clans({ tribe, tab }: { tribe: Tribe; tab: (typeof TABS)[number]['id'] 
   const open = (clan: Clan) => (memberships[clan.id] ? navigate(`/clans/${clan.id}`) : setJoining(clan));
 
   if (status === 'ready' && shown.length === 0) {
-    return tab === 'requests' ? (
-      <EmptyState title="No join requests yet" text="Requests you send to join a Clan will show up here." />
-    ) : (
-      <EmptyState title="No Clans here yet" text="There are no Clans here yet. Check back soon or be the first to create one." />
-    );
+    const { title, text } = EMPTY[tab];
+    return <EmptyState title={title} text={text} />;
   }
 
   return (

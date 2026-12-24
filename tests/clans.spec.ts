@@ -77,7 +77,7 @@ test('the switcher moves between tribes and joins new ones', async ({ page }) =>
   await page.getByRole('dialog', { name: 'Join Sports' }).getByRole('button', { name: 'Join tribe' }).click();
   await expect(page).toHaveURL('/tribes/sports');
   await page.getByRole('tab', { name: 'My Clans' }).click();
-  await expect(page.getByRole('heading', { name: 'No Clans here yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You haven’t joined any Clans yet' })).toBeVisible();
   await page.getByRole('button', { name: 'Leave tribe' }).click();
   await page.getByRole('dialog', { name: 'Leave Sports?' }).getByRole('button', { name: 'Leave tribe' }).click();
   await expect(page).toHaveURL('/');

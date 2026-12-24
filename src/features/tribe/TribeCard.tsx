@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react';
+import { useClans } from '@/features/clan/ClansProvider';
+import { isUnderReview } from '@/features/clan/types';
 import { compactCount, plural } from '@/lib/format';
 import styles from './TribeCard.module.css';
 import type { Tribe } from './types';
@@ -12,6 +14,9 @@ interface TribeCardProps {
 }
 
 export function TribeCard({ tribe, onSelect, joined, busy = false }: TribeCardProps) {
+  // The Tribe's own total doesn't include the Clans created here, which count once approved.
+  const created = useClans().clans.filter((clan) => clan.tribeId === tribe.id && clan.submittedAt && !isUnderReview(clan));
+  const clans = tribe.clans + created.length;
   return (
     <button
       type="button"
@@ -34,7 +39,7 @@ export function TribeCard({ tribe, onSelect, joined, busy = false }: TribeCardPr
       <span className={styles.body}>
         <span className={styles.name}>{tribe.name}</span>
         <span className={styles.meta}>
-          {compactCount(tribe.clans)} {plural(tribe.clans, 'Clan')}
+          {compactCount(clans)} {plural(clans, 'Clan')}
           <span className={styles.dot} aria-hidden="true" />
           {compactCount(tribe.members)} {plural(tribe.members, 'Member')}
         </span>

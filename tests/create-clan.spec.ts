@@ -82,6 +82,13 @@ test('a premium clan, from the button to its own page and approval', async ({ pa
 
   // The chief's view: under review, then live for everyone.
   await expect(page).toHaveURL('/tribes/education?tab=mine');
+  const tribe = page.getByRole('button', { name: 'Education' });
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/tribes/education');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(tribe).toContainText('48 Clans');
+  await tribe.click();
+  await page.getByRole('tab', { name: 'My Clans' }).click();
   const card = page.getByRole('list', { name: 'Clans' }).getByRole('button', { name: 'Lagos Tutors' });
   await expect(card).toContainText('Pending Review');
   await page.getByRole('tab', { name: 'All Clans' }).click();
@@ -98,6 +105,8 @@ test('a premium clan, from the button to its own page and approval', async ({ pa
   }
   await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.videoWidth)).toBe(160);
   await expect(page.getByRole('button', { name: /join|subscribe/i })).toHaveCount(0);
+  await page.goto('/');
+  await expect(tribe).toContainText('49 Clans');
 });
 
 test('a free clan has no fee; editing from the review comes back to it', async ({ page }) => {
