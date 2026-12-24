@@ -1,0 +1,78 @@
+/* Design tokens, measured from the supplied 402pt-wide mobile design.
+   Sizes multiply by --u, so larger breakpoints scale the system as a whole. */
+:root {
+  --u: 1px;
+
+  --color-canvas: #f9f9f9;
+  --color-surface: #ffffff;
+  --color-ink: #161616;
+  --color-ink-muted: #8f8f8f;
+  --color-ink-faint: #d9d9d9;
+  --color-line: #dedede;
+  --color-brand: #0061d7;
+  --color-danger: #c62f2f;
+
+  --tint-blue: #d3ecff;
+  --tint-yellow: #fff1cd;
+  --tint-orange: #fee6d5;
+  --tint-purple: #ede4fe;
+  --tint-clay: #f4ded8;
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --text-title: calc(20 * var(--u));
+  --text-subtitle: calc(16 * var(--u));
+  --text-card: calc(13.5 * var(--u));
+  --text-label: calc(12.8 * var(--u));
+  --text-meta: calc(8.4 * var(--u));
+
+  --radius-card: calc(24 * var(--u));
+  --radius-panel-top: calc(22 * var(--u));
+  --radius-panel-bottom: calc(12 * var(--u));
+
+  --gutter: 20px;
+  --grid-gap: calc(8 * var(--u));
+  --grid-columns: 2;
+  --content-max: 520px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Tablet, and phones in landscape */
+@media (min-width: 640px) {
+  :root {
+    --u: 1.25px;
+    --gutter: 32px;
+    --grid-columns: 3;
+    --content-max: 860px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  :root {
+    --u: 1.5px;
+    --gutter: 48px;
+    --content-max: 1080px;
+  }
+}
+
+/* Presentation screens */
+@media (min-width: 1800px) and (min-height: 900px) {
+  :root {
+    --u: 1.9px;
+    --gutter: 64px;
+    --content-max: 1400px;
+  }
+}
+
+@media (min-width: 2500px) and (min-height: 1300px) {
+  :root {
+    --u: 2.6px;
+    --content-max: 1900px;
+  }
+}

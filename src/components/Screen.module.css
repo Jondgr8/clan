@@ -1,0 +1,35 @@
+.screen {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-top: calc(var(--safe-top) + 17 * var(--u));
+  padding-bottom: calc(var(--safe-bottom) + 32 * var(--u));
+  padding-left: calc(var(--safe-left) + var(--gutter));
+  padding-right: calc(var(--safe-right) + var(--gutter));
+}
+
+.header {
+  margin-bottom: calc(20 * var(--u));
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 680;
+  line-height: calc(26 * var(--u));
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin-top: calc(3 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: var(--text-subtitle);
+  line-height: calc(24 * var(--u));
+  letter-spacing: -0.017em;
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    padding-top: calc(var(--safe-top) + 36 * var(--u));
+  }
+}
