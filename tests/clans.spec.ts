@@ -13,14 +13,65 @@ test('tapping a clan pops up the join sheet; an open clan is joined at once', as
 
   await clan(page, 'Nairobi Teachers’ Lounge').click();
   await sheet.getByRole('button', { name: 'Join clan' }).click();
-  await expect(page.getByRole('status')).toHaveText('Joined Nairobi Teachers’ Lounge');
+  await expect(page.getByRole('heading', { name: 'Welcome to the Clan' })).toBeFocused();
+  await page.getByRole('button', { name: 'Explore the Clan' }).click();
+  await expect(page.getByRole('heading', { name: 'Nairobi Teachers’ Lounge' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/tribes/education');
   await page.getByRole('tab', { name: 'My Clans' }).click();
   await expect(clanList(page).getByRole('listitem')).toHaveCount(2);
   await page.reload();
   await clan(page, 'Nairobi Teachers’ Lounge').click();
+  await expect(page.getByText('0 topics created')).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('tab', { name: 'My Clans' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('inside a clan: every tab is empty in its own words, and every button works', async ({ page }) => {
+  await page.goto('/clans/education-2');
+  const panel = page.getByRole('tabpanel');
+  for (const [tab, text] of [
+    ['Topics', 'Topics about projects, portfolios and senior school choices will show up here.'],
+    ['Gallery', 'Shared project ideas and portfolio samples will show up here.'],
+    ['Store', 'Craft supplies and learning materials from the Clan will show up here.'],
+    ['Streams', 'Live and recorded parent talks will show up here.'],
+  ]) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect(panel).toContainText(text);
+  }
+  await page.getByRole('button', { name: '3,462 Clan members' }).click();
+  await expect(panel).toContainText('Caroline Wambui');
+  await expect(panel).toContainText('and 3,459 more members');
+
+  await page.getByRole('link', { name: 'Chats' }).click();
+  await expect(page.getByText('Connect with your Clan')).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Events' }).click();
+  await expect(page.getByText('There are no upcoming events')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'About Clan' }).click();
   await expect(page.getByText('Rules of engagement:')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('tab', { name: 'My Clans' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Report Clan' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Report clan' }).click();
+  await expect(page.getByRole('status')).toHaveText('Reported CBE Parents Circle');
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Leave clan' }).click();
+  await page.getByRole('button', { name: 'Stay in clan' }).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Leave clan' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave clan' }).click();
+  await expect(page).toHaveURL('/tribes/education');
+  await expect(page.getByRole('status')).toHaveText('Left CBE Parents Circle');
+  // The inside is for members only
+  for (const inside of ['welcome', 'chats', 'about']) {
+    await page.goto(`/clans/education-2/${inside}`);
+    await expect(page).toHaveURL('/clans/education-2');
+  }
+  await expect(page.getByRole('button', { name: 'Request to join' })).toBeVisible();
 });
 
 test('a private clan gets a request, which can be cancelled', async ({ page }) => {
@@ -127,9 +178,9 @@ test('simulated loading and error', async ({ page }) => {
 for (const [width, height] of [[320, 568], [402, 874], [768, 1024], [1440, 900], [2560, 1440]]) {
   test(`tribe, clan and chat fit ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const url of ['/tribes/education', '/tribes/real-estate', '/tribes/education?tab=requests', '/clans/education-2', '/clans/education-4', '/clans/education-5', '/tribes/real-estate/chat']) {
+    for (const url of ['/tribes/education', '/tribes/government', '/tribes/faith', '/tribes/education?tab=requests', '/clans/education-2', '/clans/education-4', '/clans/education-5', '/clans/education-2?tab=members', '/clans/education-2/about', '/clans/education-2/chats', '/clans/education-2/welcome', '/tribes/government/chat', '/tribes/faith/chat']) {
       await page.goto(url);
-      await expect(page.locator('main:not([aria-busy=true]) img').first()).toBeVisible();
+      await expect(page.locator('main:not([aria-busy=true]) :is(img, h2)').first()).toBeVisible();
       await page.waitForTimeout(500);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(width);
     }
@@ -146,7 +197,7 @@ test('every tribe has its own clans, people and pictures', async ({ page }) => {
   const people: string[] = [];
   for (const id of ids) {
     await page.goto(`/tribes/${id}`);
-    await expect(clanList(page).getByRole('button')).toHaveCount(6);
+    await expect(clanList(page).getByRole('button')).toHaveCount(id === 'government' ? 1 : 6);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${id}.png` });
     clanNames.push(...((await names(page)) as string[]));
     pictures.push(...(await clanList(page).locator('img').evaluateAll((els) => els.map((el) => (el as HTMLImageElement).src))));
@@ -155,14 +206,18 @@ test('every tribe has its own clans, people and pictures', async ({ page }) => {
       await page.getByRole('button', { name: label }).click();
       orders.add((await names(page)).join());
     }
-    expect(orders.size, id).toBe(5);
+    expect(orders.size, id).toBe(id === 'government' ? 1 : 5);
     await page.goto(`/tribes/${id}/chat`);
     const posts = page.getByRole('list', { name: 'Posts' }).getByRole('listitem');
+    if (id === 'government') {
+      await expect(page.getByText('No posts here yet')).toBeVisible();
+      continue;
+    }
     await expect(posts.first().getByRole('button', { name: /^Like, / })).toBeVisible();
     expect(await posts.count(), id).toBeGreaterThan(6);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${id}-chat.png` });
     people.push(...(await posts.evaluateAll((els) => els.map((el) => el.querySelector('img')!.src))));
   }
   for (const list of [clanNames, pictures, people]) expect(new Set(list).size).toBe(list.length);
-  expect(clanNames.length).toBe(96);
+  expect(clanNames.length).toBe(91);
 });

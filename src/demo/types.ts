@@ -13,6 +13,6 @@ export interface DemoClan extends Pick<Clan, 'name' | 'description' | 'access' |
   strikes?: number;
   /** Added to the house rules. */
   rule: string;
-  /** The Clan Chief first, then a member. */
-  people: [chief: DemoPerson, ...members: DemoPerson[]];
+  /** The Clan Chief first, then a member. Empty for a Clan of real people. */
+  people: [chief: DemoPerson, ...members: DemoPerson[]] | [];
 }

@@ -100,6 +100,10 @@ test('a premium clan, from the button to its own page and approval', async ({ pa
 
   await page.reload();
   await card.click();
+  await expect(main).toContainText('Topics started in Lagos Tutors will show up here.');
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Leave clan' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'About Clan' }).click();
   for (const text of ['Clan Chief: You', 'Contribution · ₦500 / month', '4 strikes', 'No spam.', 'Meet the team.']) {
     await expect(main).toContainText(text);
   }

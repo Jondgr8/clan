@@ -1,0 +1,179 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  overflow: clip;
+  padding: calc(var(--safe-top) + clamp(16px, 4dvh, 30 * var(--u))) calc(var(--safe-right) + var(--gutter))
+    calc(var(--safe-bottom) + 24 * var(--u)) calc(var(--safe-left) + var(--gutter));
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: calc(280 * var(--u));
+  height: calc(280 * var(--u));
+}
+
+.spoke {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--turn));
+}
+
+.spoke img {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 27 * var(--u));
+  width: calc(54 * var(--u));
+  height: calc(54 * var(--u));
+}
+
+.spoke .flipped {
+  transform: rotate(180deg);
+}
+
+.spoke::after {
+  content: '';
+  position: absolute;
+  top: calc(60 * var(--u));
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: calc(44 * var(--u));
+  background: linear-gradient(#40cbff, var(--color-brand));
+  opacity: 0.3;
+}
+
+.clan {
+  position: absolute;
+  inset: calc(50% - 30 * var(--u));
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  border: calc(3 * var(--u)) solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-fill-soft);
+  object-fit: cover;
+}
+
+.title {
+  margin-top: calc(40 * var(--u));
+  outline: none;
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  line-height: calc(32 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.text {
+  max-width: calc(362 * var(--u));
+  margin-top: calc(6 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(20 * var(--u));
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: calc(362 * var(--u));
+  margin-top: calc(20 * var(--u));
+}
+
+/* A soft shadow, much larger than the card */
+.glow {
+  position: absolute;
+  top: calc(-131 * var(--u));
+  left: calc(50% - 309.4 * var(--u));
+  width: calc(629.8 * var(--u));
+  max-width: none;
+  height: calc(385.8 * var(--u));
+  pointer-events: none;
+}
+
+.cardBody {
+  position: relative;
+  padding: calc(14 * var(--u)) calc(30 * var(--u));
+  border: calc(2 * var(--u)) solid var(--color-surface);
+  border-radius: calc(32 * var(--u)) calc(32 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u));
+  background: linear-gradient(#f7f7f7, #f3f3f3 49.5%, #f8f8f8);
+  box-shadow:
+    0 calc(57 * var(--u)) calc(77 * var(--u)) #00000008,
+    inset 0 calc(-13 * var(--u)) calc(18 * var(--u)) var(--color-surface);
+}
+
+.avatars {
+  display: flex;
+  justify-content: center;
+}
+
+.avatars > * {
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  overflow: hidden;
+  border: calc(2 * var(--u)) solid var(--color-surface);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatars > span {
+  margin-left: calc(-4 * var(--u));
+  background: #e9f5ff;
+}
+
+.avatars span img {
+  display: block;
+  width: 100%;
+  margin-top: calc(5 * var(--u));
+}
+
+.card h2 {
+  margin-top: calc(8 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  line-height: calc(18 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  margin-top: calc(6 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+}
+
+.explore {
+  position: relative;
+  flex: none;
+  margin-top: calc(28 * var(--u));
+  padding-inline: calc(40 * var(--u));
+}
+
+/* Larger than the design on phones, where its small text is hard to read */
+@media (max-width: 639px) {
+  .card p {
+    font-size: calc(13 * var(--u));
+  }
+}
+
+/* Short screens get a smaller picture, so that the button stays in view */
+@media (max-width: 639px) {
+  .ring {
+    --u: clamp(0.6px, calc((100dvh - 430px) / 280), 1px);
+  }
+}
+
+@media (min-width: 640px) {
+  .screen {
+    --u: clamp(0.9px, calc(100dvh / 740), 1.25px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    --u: clamp(0.9px, calc(100dvh / 740), 2px);
+  }
+}

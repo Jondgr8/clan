@@ -23,6 +23,10 @@ export interface Clan {
   /** Strikes before a member is banished. */
   strikes: number;
   video?: { url: string; caption: string };
+  /** What its topics, gallery, store and streams will hold, for as long as they are empty. */
+  holds?: { topics: string; gallery: string; store: string; streams: string };
+  /** The members the app knows by name, the Clan Chief first. */
+  people?: { name: string; handle: string; avatar: string; isChief: boolean }[];
   /** Timestamp. Set on clans this person created, which makes them the Clan Chief. */
   submittedAt?: number;
 }

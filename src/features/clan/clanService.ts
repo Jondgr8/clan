@@ -35,6 +35,7 @@ export async function joinClan(clan: Clan): Promise<Membership> {
   return membership;
 }
 
+/** Also how a member leaves. */
 export async function cancelRequest(clan: Clan): Promise<void> {
   await simulateSave();
   const { [clan.id]: _cancelled, ...rest } = read();

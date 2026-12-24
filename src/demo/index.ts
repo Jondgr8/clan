@@ -2,6 +2,7 @@ import type { Post } from '@/features/chat/types';
 import type { Clan, Memberships } from '@/features/clan/types';
 import * as first from './clans-1';
 import * as second from './clans-2';
+import { clanContent } from './content';
 import { clanPicture, personPicture, postPicture } from './pictures';
 import type { DemoClan } from './types';
 
@@ -26,14 +27,6 @@ const byTribe: Record<string, DemoClan[]> = {
   professional: second.professional,
   domestic: second.domestic,
 };
-
-export interface Member {
-  handle: string;
-  name: string;
-  avatar: string;
-  clanId: string;
-  isChief: boolean;
-}
 
 const houseRules = ['Be respectful to everyone.', 'No spam or unwanted promotion.', 'Respect different opinions.'];
 
@@ -71,44 +64,37 @@ function buildClans([tribeId, list]: [string, DemoClan[]]): Clan[] {
   const growth = ranks(list.map(({ members, createdOn }) => members / ((TODAY - Date.parse(createdOn)) / 86_400_000 + 7)));
   const active = ranks(total('comments').map((comments, index) => comments / list[index].members));
 
-  return list.map((clan, index) => ({
-    id: `${tribeId}-${index + 1}`,
-    tribeId,
-    name: clan.name,
-    description: clan.description,
-    access: clan.access,
-    isPrivate: clan.isPrivate ?? false,
-    members: clan.members,
-    createdOn: clan.createdOn,
-    rank: { trending: trending[index], growth: growth[index], activity: active[index] },
-    monthlyFee: clan.fee?.[0] ?? 0,
-    feeName: clan.fee?.[1],
-    ageRestriction: clan.adult ? '18+' : 'None',
-    avatar: clanPicture(clan.slug),
-    cover: clanPicture(`${clan.slug}-cover`),
-    rules: [clan.rule, ...houseRules],
-    strikes: clan.strikes ?? 3,
-  }));
+  return list.map((clan, index) => {
+    const [topics, gallery, store, streams] = clanContent[clan.slug];
+    return {
+      id: `${tribeId}-${index + 1}`,
+      tribeId,
+      name: clan.name,
+      description: clan.description,
+      access: clan.access,
+      isPrivate: clan.isPrivate ?? false,
+      members: clan.members,
+      createdOn: clan.createdOn,
+      rank: { trending: trending[index], growth: growth[index], activity: active[index] },
+      monthlyFee: clan.fee?.[0] ?? 0,
+      feeName: clan.fee?.[1],
+      ageRestriction: clan.adult ? '18+' : 'None',
+      avatar: clanPicture(clan.slug),
+      cover: clanPicture(`${clan.slug}-cover`),
+      rules: [clan.rule, ...houseRules],
+      strikes: clan.strikes ?? 3,
+      holds: { topics, gallery, store, streams },
+      people: clan.people.map(([handle, name], position) => ({ handle, name, avatar: personPicture(handle), isChief: position === 0 })),
+    };
+  });
 }
 
 export const clans: Clan[] = Object.entries(byTribe).flatMap(buildClans);
 
-export const members: Member[] = Object.entries(byTribe).flatMap(([tribeId, list]) =>
-  list.flatMap(({ people }, index) =>
-    people.map(([handle, name], position) => ({
-      handle,
-      name,
-      avatar: personPicture(handle),
-      clanId: `${tribeId}-${index + 1}`,
-      isChief: position === 0,
-    })),
-  ),
-);
-
-/** How many Clans each Tribe has in all. The app holds the six in `byTribe`. */
+/** How many Clans each Tribe has in all. The app holds the ones in `byTribe`. */
 const CLAN_TOTALS: Record<string, number> = {
   education: 48,
-  government: 17,
+  government: 1,
   energy: 14,
   faith: 39,
   'real-estate': 26,
@@ -128,9 +114,11 @@ const CLAN_TOTALS: Record<string, number> = {
 /** A Tribe's size. People who are in several of its Clans count once. */
 export function tribeCounts(tribeId: string) {
   const clans = CLAN_TOTALS[tribeId];
+  const listed = byTribe[tribeId].length;
   const places = byTribe[tribeId].reduce((sum, { members }) => sum + members, 0);
-  // The Clans beyond those six are smaller, so the total grows more slowly than their number
-  return { clans, members: Math.round(places * Math.sqrt(clans / 6) * (0.78 + steady(tribeId) * 0.14)) };
+  if (clans === listed) return { clans, members: places };
+  // The Clans beyond the first six are smaller, so the total grows more slowly than their number
+  return { clans, members: Math.round(places * Math.sqrt(clans / listed) * (0.78 + steady(tribeId) * 0.14)) };
 }
 
 /** Minutes ago, newest first. */
@@ -157,7 +145,7 @@ export function samplePosts(tribeId: string): Post[] {
   }));
 }
 
-/** The Tribes joined at the start each have a Clan; Education shows every kind of request. */
+/** Clans joined at the start. Education shows every kind of request. */
 export const initialMemberships: Memberships = {
   'education-2': { status: 'member', requestedOn: '2026-12-15', decidedOn: '2026-12-17' },
   'education-4': { status: 'pending', requestedOn: '2026-12-22' },

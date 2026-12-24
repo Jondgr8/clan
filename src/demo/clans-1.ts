@@ -59,58 +59,11 @@ export const education: DemoClan[] = [
 
 export const government: DemoClan[] = [
   {
-    slug: 'policy-lab', name: 'Abuja Policy Lab', access: 'premium', isPrivate: true, members: 968, createdOn: '2026-09-09', fee: [3000, 'Research pool'],
-    description: 'Analysts and advisers turning research into policy people can use. Weekly briefs, peer review and a reading list that is never too long.',
-    rule: 'Cite your source or say that it is your opinion.',
-    people: [
-      ['amina_policy', 'Amina Bello', 'If your policy brief needs a glossary, it is not finished yet. Two pages, plain words, one clear ask.'],
-      ['chidi_eze', 'Chidi Eze', 'Looking for good examples of states that publish service delivery data every month. Not PDFs. Actual data.'],
-    ],
-  },
-  {
-    slug: 'huduma-officers', name: 'Huduma Desk Officers', access: 'free', isPrivate: true, members: 2310, createdOn: '2026-07-01',
-    description: 'Front-office public servants sharing how they cut queues, calm tempers and get wananchi served the first time.',
-    rule: 'Leave out names and ID numbers of the people you serve.',
-    people: [
-      ['lydia_serves', 'Lydia Moraa', 'We put one officer at the door just to check documents before people queue. Waiting time dropped by almost half. No budget needed.'],
-      ['juma_desk4', 'Juma Bakari', 'Best thank-you I ever got at the counter was a bag of mangoes from Kilifi. What was yours?'],
-    ],
-  },
-  {
-    slug: 'youth-vote', name: 'Youth Vote 254', access: 'free', members: 7240, createdOn: '2026-10-20',
-    description: 'Non-partisan voter education by young Kenyans. How to register, how to check your details and how to take part without a fight.',
-    rule: 'No campaigning for any party or candidate.',
-    people: [
-      ['njoki_votes', 'Sharon Njoki', 'Registered eleven people at our estate stand today. The most common question was not who to vote for. It was where. Bring a map!'],
-      ['omondi_civic', 'Felix Omondi', 'Civic education idea: explain what your MCA actually does, in one minute, in Sheng. Drop your best attempt.'],
-    ],
-  },
-  {
-    slug: 'county-planners', name: 'County Planners Forum', access: 'free', isPrivate: true, members: 1455, createdOn: '2026-03-11',
-    description: 'Planners, surveyors and engineers from the counties comparing notes on roads, markets, drainage and public participation.',
-    rule: 'Plans marked as draft are not to be shared outside.',
-    people: [
-      ['planner_kibet', 'Elijah Kibet', 'We asked traders to draw the new market before the architect did. The toilets and the shade moved. So did the opinion of everyone in the room.'],
-      ['zawadi_maps', 'Zawadi Mwakio', 'Which county has the clearest spatial plan online? I need a good example to show my team on Monday.'],
-    ],
-  },
-  {
-    slug: 'city-managers', name: 'African City Managers', access: 'exclusive', members: 386, createdOn: '2025-11-26', fee: [5000, 'Peer review fee'], adult: true, strikes: 2,
-    description: 'Senior city officials on what is working from Accra to Kigali: waste, transport, revenue and keeping the lights on.',
-    rule: 'Serving municipal and city officials only.',
-    people: [
-      ['kwame_city', 'Kwame Boateng', 'We collected more waste with fewer trucks after we changed the start time from 8am to 5am. Traffic was the real problem.'],
-      ['uwase_kgl', 'Diane Uwase', 'Car-free Sunday is now the most popular thing our office runs, and the cheapest. Happy to share the checklist.'],
-    ],
-  },
-  {
-    slug: 'budget-watch', name: 'Mwananchi Budget Watch', access: 'free', members: 3904, createdOn: '2026-04-28',
-    description: 'Ordinary people reading public budgets together, line by line, and asking polite, well-prepared questions about them.',
-    rule: 'Quote the page number when you question a figure.',
-    people: [
-      ['peter_reads', 'Peter Ndungu', 'Read your ward budget this weekend. It takes about 20 minutes and you will never look at that unfinished road the same way.'],
-      ['fatuma_asks', 'Fatuma Abdi', 'Our public participation meeting had nine people. Nine! Next one is in two weeks. Who is coming with me?'],
-    ],
+    // A real campaign, with its own poster: no made-up members, posts or numbers.
+    slug: 'niko-na-ndiritu', name: 'Niko na Ndiritu', access: 'free', members: 1, createdOn: '2026-12-24',
+    description: 'For everyone backing Ndiritu Muriithi for Governor of Laikipia in 2027. Join the team: www.teamndiritumuriithi.co.ke',
+    rule: 'Check that something is true before you share it.',
+    people: [],
   },
 ];
 

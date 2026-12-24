@@ -1,6 +1,13 @@
 import type { CSSProperties } from 'react';
 import add from '@/assets/icons/add.svg';
 import add16 from '@/assets/icons/add-16.svg';
+import alert from '@/assets/icons/alert.svg';
+import calendar from '@/assets/icons/calendar.svg';
+import chat from '@/assets/icons/chat.svg';
+import file from '@/assets/icons/file.svg';
+import leave from '@/assets/icons/leave.svg';
+import messages from '@/assets/icons/messages.svg';
+import more from '@/assets/icons/more.svg';
 import approved from '@/assets/icons/approved.svg';
 import bookmark from '@/assets/icons/bookmark.svg';
 import calendar10 from '@/assets/icons/calendar-10.svg';
@@ -18,6 +25,7 @@ import id from '@/assets/icons/id.svg';
 import image from '@/assets/icons/image.svg';
 import inbox from '@/assets/icons/inbox.svg';
 import info from '@/assets/icons/info.svg';
+import infoCircle from '@/assets/icons/info-circle.svg';
 import lock10 from '@/assets/icons/lock-10.svg';
 import lock14 from '@/assets/icons/lock-14.svg';
 import lock20 from '@/assets/icons/lock-20.svg';
@@ -44,6 +52,13 @@ import styles from './Icon.module.css';
 const ICONS = {
   add: [add, 12.67, 12.67, 16],
   'add-16': [add16, 12.17, 12.17, 16],
+  alert: [alert, 18.17, 17.33, 20],
+  calendar: [calendar, 17.83, 18.67, 20],
+  chat: [chat, 18.17, 18.17, 20],
+  file: [file, 10.92, 12.67, 14],
+  leave: [leave, 16.5, 16.5, 20],
+  messages: [messages, 55.83, 55.83, 64],
+  more: [more, 16.5, 4, 20],
   approved: [approved, 8.96, 8.96, 10],
   bookmark: [bookmark, 12.17, 14.83, 16],
   'calendar-10': [calendar10, 8.92, 9.33, 10],
@@ -61,6 +76,7 @@ const ICONS = {
   image: [image, 15.75, 15.75, 18],
   inbox: [inbox, 43, 43, 48],
   info: [info, 17.92, 17.92, 20],
+  'info-circle': [infoCircle, 18.17, 18.17, 20],
   'lock-10': [lock10, 7.67, 9.33, 10],
   'lock-14': [lock14, 10.83, 13.17, 14],
   'lock-20': [lock20, 14.83, 18.17, 20],

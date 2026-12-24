@@ -1,0 +1,40 @@
+.menu {
+  display: grid;
+  gap: calc(4 * var(--u));
+  margin-inline: calc(-8 * var(--u));
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  width: 100%;
+  min-height: max(44px, calc(48 * var(--u)));
+  padding-inline: calc(16 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: calc(16 * var(--u));
+  letter-spacing: -0.006em;
+  text-align: left;
+}
+
+.muted {
+  color: var(--color-ink-secondary);
+}
+
+.danger {
+  border-radius: calc(20 * var(--u));
+  background: var(--color-canvas);
+  color: var(--color-danger);
+}
+
+.danger button + button {
+  position: relative;
+}
+
+.danger button + button::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(16 * var(--u)) auto;
+  border-top: 1px solid var(--color-line-soft);
+}

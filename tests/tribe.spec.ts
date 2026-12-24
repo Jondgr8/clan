@@ -164,5 +164,5 @@ test('headers stay in view while scrolling, and phone text is readable and fits'
   await expect(page.getByRole('list')).toHaveAttribute('aria-busy', 'false');
   const counts = await page.getByRole('list').locator('[class*=meta]').allTextContents();
   expect(new Set(counts.map((text) => text.match(/^[\d.k]+/)![0])).size).toBe(16);
-  expect(new Set(counts.map((text) => text.match(/Clans([\d.k]+)/)![1])).size).toBe(16);
+  expect(new Set(counts.map((text) => text.match(/Clans?([\d.k]+)/)![1])).size).toBe(16);
 });

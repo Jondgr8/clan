@@ -3,6 +3,8 @@
 All demo photos come from [Nappy](https://nappy.co) and are CC0 (free to use and change, no credit required).
 The people pictured are models. Names, usernames and posts are made up and do not describe them.
 
+The exception is `clans/niko-na-ndiritu*.webp`: crops of the Ndiritu Muriithi campaign poster, supplied by the project owner.
+
 | File | Source photo |
 | --- | --- |
 | people/pastor_kariuki.webp | 25Y1Yhs_r6-5na0kxsZ0K |
@@ -24,12 +26,6 @@ The people pictured are models. Names, usernames and posts are made up and do no
 | people/mwalimu_grace.webp | 2raSMpYDMHZJiqZEGaR2K |
 | people/achieng_ke.webp | 39OLA_Pol8EhmOdvJApuB |
 | people/faith_a_plus.webp | PlvWSXbk_IR9jMoaLdnkV |
-| people/amina_policy.webp | iwd6wVB_dScqsMu0i--2_ |
-| people/lydia_serves.webp | 5_uQrx_XcD01XgHlOfbZa |
-| people/njoki_votes.webp | 93AJ8N_dtKc39YtbHYfg4 |
-| people/planner_kibet.webp | 3M1la92EecY1gEFhs7Dk7 |
-| people/kwame_city.webp | 3yxlMYRzLXSixrmbyQ4Jz |
-| people/peter_reads.webp | 4PEennZzqTDZV5w9oF8sC |
 | people/emeka_solar.webp | 5AUhl6ywWSKJfWtrn9bti |
 | people/eng_mutiso.webp | 5ChqIJeCtA5-GcyU8IyIz |
 | people/steam_kiprono.webp | 5wBfo4EcWHPicKCQTgvDQ |
@@ -113,12 +109,6 @@ The people pictured are models. Names, usernames and posts are made up and do no
 | people/kev_mutua.webp | dsgUXHx28lLQ99RQk2Nvg |
 | people/madam_halima.webp | CyfrNT7hw1QG6qlxtxw6a |
 | people/ian_studies.webp | jSPYSVNAqWX79s6atf9Eo |
-| people/chidi_eze.webp | jfFRrcp9OuCMXY2OsaoSX |
-| people/juma_desk4.webp | mDiPYtVQfcxweUG_O1-f4 |
-| people/omondi_civic.webp | pK68RmDfek2_L-YhG9Q5I |
-| people/zawadi_maps.webp | EBG0JUoIZ8rn7-Fg2bre7 |
-| people/uwase_kgl.webp | ERt0dNwpbHWbPnZ9l71cU |
-| people/fatuma_asks.webp | FU4I3-l5PL-B7bPqm-vX6 |
 | people/sade_volts.webp | GAIXTT39_QTWn1Mw5ESKo |
 | people/eng_wairimu.webp | GijnpZVjCbPTva-7Xc727 |
 | people/geo_nasimiyu.webp | HliS9uLDkTatr6S0ylji3 |
@@ -185,18 +175,6 @@ The people pictured are models. Names, usernames and posts are made up and do no
 | clans/headteachers-cover.webp | l6dnSVlFlWPdX_AoVDW9c |
 | clans/kcse-squad.webp | 1gHAKLR4xxyUkmsYpfH7c |
 | clans/kcse-squad-cover.webp | Sza_MLZpcNc5gomeUScHL |
-| clans/policy-lab.webp | JFGwhA15jQqLifbcPPWFH |
-| clans/policy-lab-cover.webp | 62upSjQizR3wq8YWJ0AUC |
-| clans/huduma-officers.webp | LLN95eDM7frIFaXyKvMRt |
-| clans/huduma-officers-cover.webp | qR0PGC06kW154KMIOSGeM |
-| clans/youth-vote.webp | XcMdQHJb6rI61jUdKDwGl |
-| clans/youth-vote-cover.webp | E3Moae3PixFKqQec04OnH |
-| clans/county-planners.webp | 6tQtG_Bsvn7NY4B9VMddu |
-| clans/county-planners-cover.webp | 4o-AqKmhM62UxvsPVdfZ0 |
-| clans/city-managers.webp | 4JZ2ni0dAAw361yHicYFE |
-| clans/city-managers-cover.webp | DRkuByj-itTg3E1G6MYHG |
-| clans/budget-watch.webp | KXs3pwXD2zxRgfJEUa0bQ |
-| clans/budget-watch-cover.webp | VzE1tfwZlZuGKi9qhWyhQ |
 | clans/solar-installers.webp | 9Vt8Lgl4SLoy5Omqywehu |
 | clans/solar-installers-cover.webp | 3z-oy9p_jvLCBppbyZmcy |
 | clans/grid-engineers.webp | nJSqhe3_oLz1ncx6NxjMj |

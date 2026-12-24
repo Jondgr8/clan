@@ -8,9 +8,10 @@ interface ClansState {
   clans: Clan[];
   memberships: Memberships;
   retry: () => void;
-  /** All three reject when saving fails, leaving everything unchanged. */
+  /** These reject when saving fails, leaving everything unchanged. */
   join: (clan: Clan) => Promise<Membership>;
   cancel: (clan: Clan) => Promise<void>;
+  leave: (clan: Clan) => Promise<void>;
   create: (tribeId: string, draft: ClanDraft) => Promise<Clan>;
 }
 
@@ -70,7 +71,7 @@ export function ClansProvider({ children }: { children: ReactNode }) {
   }, [clans]);
 
   const value = useMemo(
-    () => ({ status, clans, memberships, retry, join, cancel, create }),
+    () => ({ status, clans, memberships, retry, join, cancel, leave: cancel, create }),
     [status, clans, memberships, retry, join, cancel, create],
   );
   return <ClansContext value={value}>{children}</ClansContext>;

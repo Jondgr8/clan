@@ -10,14 +10,17 @@ import { useTribes } from '@/features/tribe/TribesProvider';
 import { displayName } from '@/features/tribe/types';
 import { longDate, plural } from '@/lib/format';
 import styles from './ClanScreen.module.css';
+import { ClanChats } from './ClanChats';
+import { ClanHome } from './ClanHome';
 import { useClans } from './ClansProvider';
 import { JoinClanSheet } from './JoinClanSheet';
 import { ACCESS_LABEL, isUnderReview, needsApproval, type Clan } from './types';
+import { WelcomeScreen } from './WelcomeScreen';
 
-/** Figma 23171:33297 (details), 23149:96416, 23171:33214 and 23172:33456 (needs approval). */
-export function ClanScreen() {
+/** One Clan. Members see the inside; everyone else, and a chief awaiting approval, sees its details. */
+export function ClanScreen({ view = 'home' }: { view?: 'home' | 'about' | 'chats' | 'welcome' }) {
   const { clanId } = useParams();
-  const { status, clans, retry } = useClans();
+  const { status, clans, memberships, retry } = useClans();
   const tribes = useTribes();
 
   if (status === 'error') return <LoadError what="this Clan" onRetry={retry} />;
@@ -25,14 +28,20 @@ export function ClanScreen() {
   const clan = clans.find(({ id }) => id === clanId);
   // Clans are only open to their tribe's members.
   if (!clan || !tribes.joinedIds.includes(clan.tribeId)) return <Navigate to="/" replace />;
-  return <ClanDetails clan={clan} />;
+  const isInside = memberships[clan.id]?.status === 'member' && !isUnderReview(clan);
+  if (!isInside) return view === 'home' ? <ClanDetails clan={clan} /> : <Navigate to={`/clans/${clan.id}`} replace />;
+  if (view === 'welcome') return <WelcomeScreen clan={clan} />;
+  if (view === 'chats') return <ClanChats clan={clan} />;
+  if (view === 'about') return <ClanDetails clan={clan} from={`/clans/${clan.id}`} />;
+  return <ClanHome key={clan.id} clan={clan} />;
 }
 
-function ClanDetails({ clan }: { clan: Clan }) {
+/** Figma 23171:33297, 23149:96416, 23171:33214 and 23172:33456 (needs approval). */
+function ClanDetails({ clan, from = `/tribes/${clan.tribeId}` }: { clan: Clan; from?: string }) {
   const { memberships, cancel } = useClans();
   const { tribes } = useTribes();
   const showToast = useToast();
-  const close = useGoBack(`/tribes/${clan.tribeId}`);
+  const close = useGoBack(from);
   const [joining, setJoining] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const membership = memberships[clan.id];

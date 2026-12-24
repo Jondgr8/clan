@@ -17,10 +17,10 @@ import tech from '@/assets/tribes/tech.webp';
 import { tribeCounts } from '@/demo';
 import type { Tribe } from './types';
 
-/** Every tribe, in the order and wording of the Figma "Join tribe" frame. */
+/** Every tribe, in the order and wording of the Figma "Join tribe" frame, but with Government first. */
 const tribes: Omit<Tribe, 'clans' | 'members'>[] = [
-  { id: 'education', name: 'Education', tint: '#d3ecff', illustration: education },
   { id: 'government', name: 'Government', tint: '#fff0cc', illustration: government },
+  { id: 'education', name: 'Education', tint: '#d3ecff', illustration: education },
   { id: 'energy', name: 'Electricity, Energy, Oil&Gas', tint: '#f0e4c3', illustration: energy },
   { id: 'faith', name: 'Faith based\n& Non-profit', tint: '#ede4ff', illustration: faith },
   { id: 'real-estate', name: 'Real Estate, Building & Construction', tint: '#cce3ff', illustration: realEstate },
@@ -40,4 +40,4 @@ const tribes: Omit<Tribe, 'clans' | 'members'>[] = [
 export const catalogue: Tribe[] = tribes.map((tribe) => ({ ...tribe, ...tribeCounts(tribe.id) }));
 
 /** Every new user starts with these three; the rest are joined from Join tribe. */
-export const initiallyJoined = ['education', 'faith', 'real-estate'];
+export const initiallyJoined = ['government', 'faith', 'real-estate'];

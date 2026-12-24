@@ -138,7 +138,7 @@ function Clans({ tribe, tab }: { tribe: Tribe; tab: (typeof TABS)[number]['id'] 
   const shown = { all: filters[filter].apply(live), mine, requests: requested }[tab];
   const open = (clan: Clan) => (memberships[clan.id] ? navigate(`/clans/${clan.id}`) : setJoining(clan));
 
-  if (status === 'ready' && shown.length === 0) {
+  if (status === 'ready' && shown.length === 0 && !(tab === 'all' && live.length > 0)) {
     const { title, text } = EMPTY[tab];
     return <EmptyState title={title} text={text} />;
   }
@@ -153,6 +153,9 @@ function Clans({ tribe, tab }: { tribe: Tribe; tab: (typeof TABS)[number]['id'] 
             </button>
           ))}
         </div>
+      )}
+      {status === 'ready' && shown.length === 0 && (
+        <EmptyState title="No Clans match this filter" text="Try another filter to see more Clans." />
       )}
       <ul className={styles.grid} aria-label="Clans" aria-busy={status === 'loading'}>
         {status === 'loading'

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { useToast } from '@/components/Toast';
 import { useClans } from './ClansProvider';
@@ -9,6 +10,8 @@ import { needsApproval, type Clan } from './types';
 export function JoinClanSheet({ clan, onClose }: { clan: Clan; onClose: () => void }) {
   const { join } = useClans();
   const showToast = useToast();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [busy, setBusy] = useState(false);
   const asks = needsApproval(clan);
 
@@ -16,7 +19,9 @@ export function JoinClanSheet({ clan, onClose }: { clan: Clan; onClose: () => vo
     setBusy(true);
     try {
       await join(clan);
-      showToast(asks ? `Request sent to ${clan.name}` : `Joined ${clan.name}`);
+      if (asks) showToast(`Request sent to ${clan.name}`);
+      // Back from inside the Clan leads to the Tribe, not to the page for people outside it
+      else return void navigate(`/clans/${clan.id}/welcome`, { replace: pathname.startsWith('/clans/') });
     } catch {
       showToast(asks ? `Couldn't send your request to ${clan.name}` : `Couldn't join ${clan.name}`, {
         label: 'Try again',
