@@ -10,8 +10,9 @@ export default defineConfig({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
-    // Small portraits stay files, instead of being written into the code
-    assetsInlineLimit: (file) => (/assets\/(people|clans|posts)\//.test(file) ? false : undefined),
+    // Small portraits stay files, instead of being written into the code. The welcome screen's
+    // pictures are the opposite: it shows for a moment, so they have to be there at once.
+    assetsInlineLimit: (file) => (/assets\/(people|clans|posts)\//.test(file) ? false : /assets\/welcome\//.test(file) || undefined),
     rollupOptions: {
       output: {
         // Demo photos get their own folder, so the service worker can treat them differently

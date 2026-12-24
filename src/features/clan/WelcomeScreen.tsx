@@ -6,9 +6,9 @@ import { Button } from '@/components/Button';
 import type { Clan } from './types';
 import styles from './WelcomeScreen.module.css';
 
-const files = import.meta.glob<string>('@/assets/welcome/face-*.png', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob<string>('@/assets/welcome/face-*.webp', { eager: true, query: '?url', import: 'default' });
 /** Clockwise from the top. */
-const faces = Array.from({ length: 12 }, (_, index) => Object.entries(files).find(([path]) => path.endsWith(`/face-${index + 1}.png`))![1]);
+const faces = Array.from({ length: 12 }, (_, index) => Object.entries(files).find(([path]) => path.endsWith(`/face-${index + 1}.webp`))![1]);
 
 /** Figma 23153:98182. Shown once, right after joining a Clan. */
 export function WelcomeScreen({ clan }: { clan: Clan }) {
