@@ -36,7 +36,7 @@ async function dismiss(page: Page) {
 }
 
 const setProgress = (page: Page, progress: number) =>
-  page.addInitScript((value) => localStorage.setItem('tribe:v1:trivia-progress', String(value)), progress);
+  page.addInitScript((value) => localStorage.setItem('tribe:v2:trivia-progress', String(value)), progress);
 
 test('appears after 20 seconds, and again 20 seconds after it is closed', async ({ page }) => {
   await open(page);
@@ -162,7 +162,7 @@ const claimScreen = (page: Page) => page.getByRole('dialog', { name: 'Claim rewa
 const network = (page: Page, name: string) => claimScreen(page).getByRole('radio', { name });
 const phone = (page: Page) => claimScreen(page).getByRole('textbox', { name: 'Phone Number' });
 const proceed = (page: Page) => claimScreen(page).getByRole('button', { name: 'Continue' });
-const saved = (page: Page) => page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'));
+const saved = (page: Page) => page.evaluate(() => localStorage.getItem('tribe:v2:trivia-progress'));
 
 /** Opens the claim screen with a full bar. */
 async function toClaim(page: Page, path = '/') {
@@ -181,7 +181,7 @@ async function toClaim(page: Page, path = '/') {
 test('a full bar is sent to a Kenyan number, which starts a new one', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('tribe:v1:trivia-progress', '3'));
+  await page.evaluate(() => localStorage.setItem('tribe:v2:trivia-progress', '3'));
   await expect(page.getByRole('heading').first()).toBeVisible();
   await toQuestion(page);
   await option(page, 'A Kenyan politician and economist').click();
@@ -314,7 +314,7 @@ test('a wrong answer is marked, with no confetti and no reward', async ({ page }
   await expect(confetti(page)).toHaveCount(0);
   await expect(trivia(page).getByText('leaderboard points')).toHaveCount(0);
   await expect(trivia(page).getByText('250MB / 1GB')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'))).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('tribe:v2:trivia-progress'))).toBe('1');
 });
 
 test('closing while an answer is marked keeps what it earned', async ({ page }) => {
@@ -323,7 +323,7 @@ test('closing while an answer is marked keeps what it earned', async ({ page }) 
   await option(page, 'A Kenyan politician and economist').click();
   await submit(page).click();
   await dismiss(page);
-  expect(await page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'))).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('tribe:v2:trivia-progress'))).toBe('1');
   await toQuestion(page);
   await expect(trivia(page).getByRole('heading')).toHaveText('Which county was Muriithi Governor of?');
 });
@@ -429,7 +429,7 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
     await shot('5-correct');
     await dismiss(page);
 
-    await page.evaluate(() => localStorage.setItem('tribe:v1:trivia-progress', '4'));
+    await page.evaluate(() => localStorage.setItem('tribe:v2:trivia-progress', '4'));
     await toQuestion(page);
     await option(page, 'Nyeri').click();
     await submit(page).click();

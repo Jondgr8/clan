@@ -29,3 +29,31 @@ test('Government comes first and holds only the Ndiritu clan, open to join', asy
   await expect(page.getByText('www.teamndiritumuriithi.co.ke')).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/nd-2.png` });
 });
+
+test('someone who used an earlier version starts again from the defaults, once', async ({ page }) => {
+  await page.goto('/icon-192.png');
+  await page.evaluate(async () => {
+    localStorage.setItem('tribe:v1:joined-tribes', '["education","sports"]');
+    localStorage.setItem('tribe:v1:clan-memberships', '{"government-1":{"status":"member"}}');
+    localStorage.setItem('tribe:v1:trivia-progress', '3');
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open('tribe', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('clans', { keyPath: 'id' }).put({ id: 'old', tribeId: 'government', submittedAt: 1, rules: [] });
+      request.onsuccess = () => (request.result.close(), resolve());
+    });
+  });
+  const tribes = page.getByRole('list', { name: 'Your tribes' }).getByRole('button');
+  await page.goto('/');
+  await expect(tribes).toHaveText([/^Government/, /^Faith based/, /^Real Estate/]);
+  await tribes.first().click();
+  await expect(clanList(page).getByRole('button')).toHaveCount(1);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('tribe:v1:')))).toEqual([]);
+  expect(await page.evaluate(async () => (await indexedDB.databases()).map(({ name }) => name))).not.toContain('tribe');
+
+  // What they do from now on is kept
+  await clan(page, 'Niko na Ndiritu').click();
+  await page.getByRole('button', { name: 'Join clan' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome to the Clan' })).toBeVisible();
+  await page.goto('/tribes/government?tab=mine');
+  await expect(clan(page, 'Niko na Ndiritu')).toBeVisible();
+});

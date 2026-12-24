@@ -191,7 +191,7 @@ test('every tribe has its own clans, people and pictures', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 402, height: 874 });
   const ids = ['education', 'government', 'energy', 'faith', 'real-estate', 'healthcare', 'arts', 'banking', 'sports', 'agriculture', 'tech', 'fmcg', 'hospitality', 'food', 'professional', 'domestic'];
-  await page.addInitScript((all) => localStorage.setItem('tribe:v1:joined-tribes', JSON.stringify(all)), ids);
+  await page.addInitScript((all) => localStorage.setItem('tribe:v2:joined-tribes', JSON.stringify(all)), ids);
   const clanNames: string[] = [];
   const pictures: string[] = [];
   const people: string[] = [];

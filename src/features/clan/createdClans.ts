@@ -1,6 +1,7 @@
 import defaultCover from '@/assets/clans/hero.webp';
 import { catalogue } from '@/features/tribe/catalogue';
 import { simulateSave } from '@/lib/simulate';
+import { DATABASE } from '@/lib/storage';
 import type { Clan } from './types';
 
 /* Clans created on this device. They hold photos and a video, which is too much for localStorage. */
@@ -34,7 +35,7 @@ const STORE = 'clans';
 
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('tribe', 1);
+    const request = indexedDB.open(DATABASE, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'id' });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

@@ -14,7 +14,7 @@ export default defineConfig({
       origins: [
         {
           origin: 'http://localhost:4173',
-          localStorage: [{ name: 'tribe:v1:joined-tribes', value: '["education","government","faith"]' }],
+          localStorage: [{ name: 'tribe:v2:joined-tribes', value: '["education","government","faith"]' }],
         },
       ],
     },
