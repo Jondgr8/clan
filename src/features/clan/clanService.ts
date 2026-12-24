@@ -1,6 +1,6 @@
+import { clans, initialMemberships } from '@/demo';
 import { demoState, simulateSave, wait } from '@/lib/simulate';
 import { readStored, writeStored } from '@/lib/storage';
-import { clans, initialMemberships } from './catalogue';
 import { fetchCreatedClans } from './createdClans';
 import { needsApproval, type Clan, type Membership, type Memberships } from './types';
 

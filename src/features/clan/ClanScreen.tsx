@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import hero from '@/assets/clans/hero.webp';
 import key from '@/assets/icons/key.svg';
 import { useGoBack } from '@/components/BackButton';
 import { Button } from '@/components/Button';
@@ -53,7 +52,7 @@ function ClanDetails({ clan }: { clan: Clan }) {
 
   return (
     <main className={styles.screen}>
-      <div className={styles.hero} style={{ backgroundImage: `url("${clan.submittedAt ? clan.cover : hero}")` }}>
+      <div className={styles.hero} style={{ backgroundImage: `url("${clan.cover}")` }}>
         <div className={styles.toolbar}>
           <button type="button" className={styles.close} aria-label="Close" onClick={close}>
             <Icon name="close" />

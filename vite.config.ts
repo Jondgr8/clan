@@ -9,12 +9,23 @@ const base = process.env.BASE_PATH ?? '/';
 export default defineConfig({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  build: {
+    // Small portraits stay files, instead of being written into the code
+    assetsInlineLimit: (file) => (/assets\/(people|clans|posts)\//.test(file) ? false : undefined),
+    rollupOptions: {
+      output: {
+        // Demo photos get their own folder, so the service worker can treat them differently
+        assetFileNames: ({ originalFileNames }) =>
+          /assets\/(people|clans|posts)\//.test(originalFileNames[0] ?? '') ? 'photos/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png'],
       manifest: {
         id: base,
         name: 'Tribe',
@@ -35,7 +46,15 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
         // Baloo 2 is only used for English trivia
-        globIgnores: ['**/baloo-2-{devanagari,vietnamese}-*'],
+        globIgnores: ['**/baloo-2-{devanagari,vietnamese}-*', 'photos/**'],
+        // Photos are kept once seen, instead of all being downloaded on the first visit
+        runtimeCaching: [
+          {
+            urlPattern: /\/photos\/[^/]+\.webp$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'photos', expiration: { maxEntries: 600 } },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),
