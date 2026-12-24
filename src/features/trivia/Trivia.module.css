@@ -1,0 +1,699 @@
+/* Figma 25981:79257 to 80032. The artwork is one fixed 375pt-wide composition, so it is laid out
+   in --t: the usual --u, shrunk only when the screen is too small to show the whole card. */
+.trivia {
+  --t: min(var(--u), calc(100vw / 375), calc((100dvh - var(--safe-top) - var(--safe-bottom)) / 672));
+
+  /* Gradient edge shared by the buttons and the selected answer */
+  --rim: linear-gradient(#ffffff33, #8282824c 49.17%, #00000066);
+
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  outline: none;
+  background: none;
+  color: #fff;
+  font-family: 'Baloo 2 Variable', var(--font-sans);
+  transition: opacity 0.24s ease-in;
+}
+
+.trivia::backdrop {
+  background: #1a1a1a99;
+  animation: fade 0.3s;
+  transition: opacity 0.24s ease-in;
+}
+
+.leaving,
+.leaving::backdrop {
+  opacity: 0;
+}
+
+.leaving {
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+  transition: transform 0.24s ease-in;
+}
+
+.leaving .stage {
+  transform: scale(0.94);
+}
+
+.close {
+  position: absolute;
+  top: calc(var(--safe-top) + 16 * var(--t));
+  right: calc(var(--safe-right) + 16 * var(--t));
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--t));
+  height: calc(40 * var(--t));
+  border: calc(1 * var(--t)) solid #fff;
+  border-radius: 50%;
+  animation: fade 0.3s;
+}
+
+.close img {
+  width: calc(20 * var(--t));
+  height: calc(20 * var(--t));
+}
+
+.close:focus-visible,
+.option:focus-visible {
+  outline: calc(3 * var(--t)) solid #fff;
+  outline-offset: calc(3 * var(--t));
+}
+
+/* --- Chest --- */
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* HangingChest.tsx moves the hook and the chest with the end of the rope */
+.hook {
+  position: absolute;
+  top: calc(50% - 97 * var(--t));
+  left: calc(50% - 10 * var(--t));
+  width: calc(20 * var(--t));
+  height: calc(20 * var(--t));
+}
+
+.chestClosed {
+  position: absolute;
+  top: calc(50% - 98 * var(--t));
+  left: calc(50% - 112.5 * var(--t));
+  width: calc(225 * var(--t));
+  height: calc(196 * var(--t));
+  transform-origin: 50% calc(11 * var(--t));
+}
+
+.chestOpen {
+  position: absolute;
+  top: calc(50% - 120 * var(--t));
+  left: calc(50% - 110.5 * var(--t));
+  width: calc(221 * var(--t));
+  height: calc(239 * var(--t));
+  transform-origin: 50% 90%;
+  animation: open-chest 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.chestClosed img,
+.chestOpen img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Drops away once the paper has cleared the rim (CLEAR in OpenChest.tsx) */
+.chestLeaving {
+  position: absolute;
+  inset: 0;
+  animation: chest-leaving 0.35s 1.05s ease-in forwards;
+}
+
+/* --- Card --- */
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(343 * var(--t));
+  height: calc(540 * var(--t));
+  margin: calc(-270 * var(--t)) 0 0 calc(-171.5 * var(--t));
+  isolation: isolate;
+}
+
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Lifts off the page once it has landed */
+.card::before {
+  background: url('@/assets/trivia/card.webp') 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(8 * var(--t)) calc(10 * var(--t)) #00000040);
+  animation: lift 0.4s ease-out;
+}
+
+/* Where the sheet was folded in three. OpenChest.tsx draws the same two marks on the way in */
+.card::after {
+  background:
+    linear-gradient(#00143229 50%, #ffffff29 50%) 0 calc(179 * var(--t)) / 100% calc(2 * var(--t)) no-repeat,
+    linear-gradient(#00143229 50%, #ffffff29 50%) 0 calc(359 * var(--t)) / 100% calc(2 * var(--t)) no-repeat;
+  mask: url('@/assets/trivia/card.webp') 0 0 / 100% 100% no-repeat;
+}
+
+.face,
+.result {
+  position: absolute;
+  inset: 0;
+}
+
+/* Clears in the last moments of MARKED_MS, so the result takes over from it */
+.answered {
+  animation: leave 0.16s 0.84s ease-in forwards;
+}
+
+/* The words follow once the paper is flat, in reading order */
+.header,
+.question,
+.options li,
+.submit,
+.emblemsLarge,
+.headline,
+.message,
+.reward > * {
+  animation: rise 0.36s var(--ease-out) backwards;
+}
+
+.header {
+  animation-delay: 0s;
+}
+
+.question {
+  animation-delay: 0.04s;
+}
+
+.options li {
+  animation-delay: 0.1s;
+}
+
+.options li:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.options li:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.options li:nth-child(4) {
+  animation-delay: 0.22s;
+}
+
+.submit {
+  animation-delay: 0.28s;
+}
+
+.card h2 {
+  outline: none;
+}
+
+.header {
+  position: absolute;
+  top: calc(32 * var(--t));
+  left: calc(22 * var(--t));
+  display: flex;
+  justify-content: space-between;
+  width: calc(300 * var(--t));
+}
+
+/* The export includes half of the circles' 4.5pt outline */
+.emblems {
+  width: calc(98 * var(--t));
+  height: calc(55 * var(--t));
+  margin: calc(-2.25 * var(--t));
+}
+
+.countdown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(50 * var(--t));
+  height: calc(50 * var(--t));
+  font-weight: 800;
+  font-size: calc(18 * var(--t));
+  line-height: calc(18 * var(--t));
+  letter-spacing: calc(1 * var(--t));
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown svg {
+  position: absolute;
+  inset: 0;
+}
+
+.countdown span {
+  position: relative;
+  margin-right: calc(-1 * var(--t));
+}
+
+.countdown circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.track {
+  stroke: #00000097;
+}
+
+.time {
+  stroke: #f0be00;
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 0.3s;
+}
+
+.urgent .time {
+  stroke: #ff6a4d;
+}
+
+.urgent span {
+  animation: tick 0.3s ease-out;
+}
+
+.quiz {
+  position: absolute;
+  top: calc(50% + 7 * var(--t));
+  left: calc(31 * var(--t));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--t));
+  align-items: center;
+  width: calc(281 * var(--t));
+  transform: translateY(-50%);
+}
+
+.question {
+  width: 100%;
+  font-weight: 800;
+  font-size: calc(20 * var(--t));
+  line-height: calc(24 * var(--t));
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  text-transform: uppercase;
+  text-shadow: 0 calc(2 * var(--t)) 0 #00000073;
+}
+
+.options {
+  display: grid;
+  gap: calc(8 * var(--t));
+  width: 100%;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(44 * var(--t));
+  /* Room on the right for the tick or cross, so marking never re-wraps the words */
+  padding: 0 calc(40 * var(--t)) 0 calc(66 * var(--t));
+  border-radius: 999px;
+  background: #3c83bb;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--t)) #003a80;
+  font-weight: 800;
+  font-size: calc(16 * var(--t));
+  line-height: calc(20 * var(--t));
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: 0 calc(1.8 * var(--t)) 0 #00000026;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.25s,
+    transform 0.2s var(--ease-out);
+}
+
+.long {
+  font-size: calc(14 * var(--t));
+  line-height: calc(16 * var(--t));
+}
+
+.letter {
+  font-size: calc(16 * var(--t));
+}
+
+/* Gives under the finger, then springs back */
+.option:active:not([aria-disabled='true']) {
+  transform: scale(0.97);
+  transition-duration: 0.15s, 0.15s, 0.25s, 0.06s;
+}
+
+@media (hover: hover) {
+  .option:hover:not([aria-pressed='true'], [aria-disabled='true']) {
+    background: #4a95d0;
+  }
+}
+
+.letter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: calc(58 * var(--t));
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--t)) #003a80;
+}
+
+.option[aria-pressed='true'] {
+  background: #fff;
+  color: #ffb400;
+  /* Shadow, then the gold rim around it */
+  box-shadow:
+    0 0 calc(2 * var(--t)) calc(1 * var(--t)) #00000040,
+    0 0 0 calc(2 * var(--t)) #f0be00;
+}
+
+.option[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: calc(2 * var(--t));
+  border-radius: 999px;
+  background: var(--rim);
+  mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+}
+
+.option[aria-pressed='true'] .letter {
+  background: #f0be00;
+  box-shadow: none;
+  color: #fff;
+  animation: pick 0.28s var(--ease-out);
+}
+
+/* Submit answers the first pick with a nudge */
+.ready > button {
+  animation: ready 0.36s ease-out;
+}
+
+/* --- Marking --- */
+
+.option[aria-disabled='true'],
+.submit button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.marked .option:not([data-mark]),
+.submit button[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+.submit button {
+  transition: opacity 0.25s;
+}
+
+.marked .option[data-mark] {
+  --edge: #0c5a2b;
+  background: #1c8a43;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--t)) var(--edge);
+  color: #fff;
+}
+
+.marked .option[data-mark='wrong'] {
+  --edge: #7d1a14;
+  background: #c5362c;
+}
+
+.marked .option[data-mark]::after {
+  content: none;
+}
+
+.marked .option[data-mark] .letter {
+  background: var(--edge);
+  box-shadow: none;
+  color: #fff;
+  animation: none;
+}
+
+.marked .option[data-mark='correct'] {
+  animation: confirm 0.4s ease-out;
+}
+
+.marked .option[data-mark='wrong'] {
+  animation: refuse 0.36s ease-out;
+}
+
+.mark {
+  width: calc(20 * var(--t));
+  height: calc(20 * var(--t));
+  position: absolute;
+  right: calc(14 * var(--t));
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 0.3s 0.08s ease-out backwards;
+}
+
+/* --- Result --- */
+
+.outcome {
+  position: absolute;
+  top: calc(100 * var(--t));
+  left: calc(30 * var(--t));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--t));
+  align-items: center;
+  width: calc(283 * var(--t));
+  text-align: center;
+}
+
+.emblemsLarge {
+  width: calc(155 * var(--t));
+  height: calc(85 * var(--t));
+  margin: calc(-2.5 * var(--t));
+}
+
+.headline {
+  animation-delay: 0.06s;
+  margin-bottom: calc(6 * var(--t));
+  font-weight: 800;
+  font-size: calc(32 * var(--t));
+  line-height: calc(38 * var(--t));
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: calc(12 * var(--t)) #332400;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 calc(2 * var(--t)) calc(2 * var(--t)) #00000033);
+}
+
+.correct {
+  color: #ffb400;
+}
+
+.won .emblemsLarge,
+.won .headline {
+  animation: win 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.won .headline {
+  animation-delay: 0.05s;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.message {
+  font-weight: 600;
+  font-size: calc(16 * var(--t));
+  line-height: calc(20 * var(--t));
+  letter-spacing: -0.011em;
+  text-wrap: balance;
+  animation-delay: 0.14s;
+}
+
+.message strong {
+  color: #ffb400;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reward {
+  position: absolute;
+  top: calc(50% + 127 * var(--t));
+  left: calc(31 * var(--t));
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--t));
+  align-items: center;
+  width: calc(281 * var(--t));
+  transform: translateY(-50%);
+}
+
+.reward > * {
+  animation-delay: 0.22s;
+}
+
+.reward > :last-child {
+  animation-delay: 0.28s;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.rewardBar {
+  width: 100%;
+  font-weight: 700;
+}
+
+.rewardBar p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: calc(6 * var(--t));
+  color: #f9f9f9;
+  font-size: calc(14 * var(--t));
+  line-height: calc(16 * var(--t));
+}
+
+.bar {
+  position: relative;
+  height: calc(16 * var(--t));
+  background: #f9f9f9;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: #ffb400;
+}
+
+.percent {
+  position: absolute;
+  top: calc(2 * var(--t));
+  right: calc(3 * var(--t));
+  color: var(--color-ink-faint);
+  font-size: calc(10 * var(--t));
+  line-height: calc(12 * var(--t));
+}
+
+.full {
+  color: var(--color-ink);
+}
+
+/* From tablet up, and on phones in landscape, the X sits beside the card instead of in a far corner */
+@media (min-width: 640px) {
+  .trivia {
+    --t: min(var(--u), calc((100dvh - var(--safe-top) - var(--safe-bottom)) / 572));
+  }
+
+  .close {
+    top: calc(50% - 262 * var(--t));
+    right: auto;
+    left: calc(50% + 187.5 * var(--t));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes open-chest {
+  from {
+    transform: scale(1.06, 0.82);
+  }
+}
+
+@keyframes chest-leaving {
+  to {
+    opacity: 0;
+    transform: translateY(calc(70 * var(--t))) scale(0.86);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10 * var(--t)));
+  }
+}
+
+@keyframes lift {
+  from {
+    filter: drop-shadow(0 0 0 #0000);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tick {
+  from {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes pick {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+@keyframes ready {
+  40% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes confirm {
+  40% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes refuse {
+  20%,
+  60% {
+    transform: translateX(calc(-4 * var(--t)));
+  }
+  40%,
+  80% {
+    transform: translateX(calc(4 * var(--t)));
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes win {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* global.css cuts the durations; without this, contents would still wait their turn */
+@media (prefers-reduced-motion: reduce) {
+  .trivia * {
+    animation-delay: 0s !important;
+  }
+
+  /* Would otherwise clear before the marks can be read */
+  .answered,
+  .chestLeaving {
+    animation: none;
+  }
+}

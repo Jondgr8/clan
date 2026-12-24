@@ -22,6 +22,12 @@ async function toReview(page: Page) {
   await expect(title(page, 'Review your Clan')).toBeVisible();
 }
 
+// These run past 20 seconds, so close Trivia whenever it interrupts.
+test.beforeEach(async ({ page }) => {
+  const close = page.getByRole('button', { name: 'Close trivia' });
+  await page.addLocatorHandler(close, () => close.click());
+});
+
 test('a premium clan, from the button to its own page and approval', async ({ page }) => {
   await page.clock.install();
   await page.goto('/tribes/education');

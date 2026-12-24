@@ -7,6 +7,7 @@ import { JoinTribeScreen } from '@/features/tribe/JoinTribeScreen';
 import { TribeHomeScreen } from '@/features/tribe/TribeHomeScreen';
 import { TribeScreen } from '@/features/tribe/TribeScreen';
 import { TribesProvider } from '@/features/tribe/TribesProvider';
+import { TriviaHost } from '@/features/trivia/TriviaHost';
 
 // One entry per supplied design. Unknown URLs return to the Tribe screen.
 export const router = createBrowserRouter(
@@ -17,6 +18,7 @@ export const router = createBrowserRouter(
           <ClansProvider>
             <Outlet />
             <ScrollRestoration />
+            <TriviaHost />
           </ClansProvider>
         </TribesProvider>
       ),

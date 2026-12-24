@@ -1,3 +1,4 @@
+import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@/styles/tokens.css';
 import '@/styles/global.css';

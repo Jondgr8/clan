@@ -34,6 +34,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
+        // Baloo 2 is only used for English trivia
+        globIgnores: ['**/baloo-2-{devanagari,vietnamese}-*'],
         cleanupOutdatedCaches: true,
       },
     }),

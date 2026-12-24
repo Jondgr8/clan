@@ -32,6 +32,18 @@ Live at https://jondgr8.github.io/clan/. Run `npm run deploy` to publish a new v
 GitHub Pages (needs a signed-in `gh`). Vercel (`vercel.json`) and Netlify (`netlify.toml`) are
 also configured. For a sub-path, build with `BASE_PATH=/name/`.
 
+## Trivia
+
+`features/trivia/TriviaHost.tsx` sits in the root route and owns the only timer. Trivia appears 20 seconds
+(`TRIVIA_INTERVAL`) after the app opens, and 20 seconds after each time it closes. The countdown carries on
+across screens, pauses in a background tab, and waits if another dialog is open.
+
+- Questions: `questions.ts`. Reward: `STEPS_TO_REWARD` correct answers fill the bar (`triviaService.ts`).
+- Time to answer: `ANSWER_SECONDS` in `Trivia.tsx`. When it runs out, whatever is selected is submitted.
+- After Submit, the answers are marked for a second (`MARKED_MS`) and the result follows by itself. Confetti plays for correct answers only.
+- Points per correct answer: `POINTS_PER_CORRECT_ANSWER` in `triviaService.ts`.
+- `HangingChest.tsx` (rope) and `OpenChest.tsx` (paper) draw on a canvas with `scene.ts`. Reduced motion skips both, and the confetti.
+
 ## Not built yet
 
 - The Admin's "Changes Requested" and "Rejected" answers to a new Clan (Figma 22910:161920). Every new Clan is approved by itself after a minute (`REVIEW_TIME`).
