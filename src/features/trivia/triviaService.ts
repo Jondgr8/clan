@@ -1,3 +1,4 @@
+import type { Delivery } from '@/features/claim/ClaimReward';
 import { simulateSave } from '@/lib/simulate';
 import { readStored, writeStored } from '@/lib/storage';
 import { questions, type Question } from './questions';
@@ -7,6 +8,7 @@ import { questions, type Question } from './questions';
 /** Correct answers needed to fill the reward bar. */
 export const STEPS_TO_REWARD = 4;
 export const REWARD_MB = 1000;
+export const megabytes = (mb: number) => (mb >= 1000 ? `${mb / 1000}GB` : `${mb}MB`);
 /** Leaderboard points for each correct answer, as in the design. */
 export const POINTS_PER_CORRECT_ANSWER = 50;
 
@@ -43,8 +45,8 @@ export function submitAnswer(question: Question, option: number | null): AnswerR
   return { correct, points: correct ? POINTS_PER_CORRECT_ANSWER : 0, previous, progress };
 }
 
-/** Sends the data straight to the member's phone number. Nothing is kept as a balance. */
-export async function claimReward(): Promise<void> {
+/** Sends the data straight to the phone number given. Nothing is kept as a balance. */
+export async function claimReward(_delivery: Delivery): Promise<void> {
   await simulateSave();
   writeStored(PROGRESS_KEY, 0);
 }

@@ -158,7 +158,27 @@ test('counts down 15 seconds, then marks what was picked', async ({ page }) => {
   await expect(trivia(page).getByRole('heading', { name: 'You nailed it' })).toBeVisible();
 });
 
-test('a full bar can be claimed, which starts a new one', async ({ page }) => {
+const claimScreen = (page: Page) => page.getByRole('dialog', { name: 'Claim reward' });
+const network = (page: Page, name: string) => claimScreen(page).getByRole('radio', { name });
+const phone = (page: Page) => claimScreen(page).getByRole('textbox', { name: 'Phone Number' });
+const proceed = (page: Page) => claimScreen(page).getByRole('button', { name: 'Continue' });
+const saved = (page: Page) => page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'));
+
+/** Opens the claim screen with a full bar. */
+async function toClaim(page: Page, path = '/') {
+  await setProgress(page, 4);
+  await open(page, path);
+  await toQuestion(page);
+  await option(page, 'A musician').click();
+  await submit(page).click();
+  await pass(page, 1_000);
+  await claim(page).click();
+  await pass(page, 300);
+  await expect(trivia(page)).toHaveCount(0);
+  await expect(claimScreen(page).getByRole('heading', { name: '1GB unlocked' })).toBeVisible();
+}
+
+test('a full bar is sent to a Kenyan number, which starts a new one', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('tribe:v1:trivia-progress', '3'));
@@ -168,26 +188,75 @@ test('a full bar can be claimed, which starts a new one', async ({ page }) => {
   await submit(page).click();
   await expect(trivia(page).getByText('1GB / 1GB')).toBeVisible();
   await claim(page).click();
-  await expect(claim(page)).toBeDisabled();
-  await pass(page, 400);
   await pass(page, 300);
+
+  await expect(proceed(page)).toBeDisabled();
+  await network(page, 'Safaricom').check();
+  await expect(proceed(page)).toBeDisabled();
+  await phone(page).fill('+254 712 345 678');
+  // Trivia never comes up over it
+  await pass(page, 30_000);
+  await expect(page.locator('dialog')).toHaveCount(1);
+  await proceed(page).click();
+  await pass(page, 400);
+
+  await expect(claimScreen(page).getByRole('heading', { name: 'Reward Claimed!' })).toBeVisible();
+  await expect(claimScreen(page).getByText('Your 1GB data is on the way')).toBeVisible();
+  expect(await saved(page)).toBe('0');
+  // Confetti fills the page, then clears away
+  await pass(page, 1_000);
+  const corners = await claimScreen(page).locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const [w, h] = [canvas.width >> 2, canvas.height >> 2];
+    return [[0, 0], [3 * w, 0], [0, 3 * h], [3 * w, 3 * h]].map(([x, y]) =>
+      canvas.getContext('2d')!.getImageData(x, y, w, h).data.some((value) => value > 0),
+    );
+  });
+  expect(corners).toEqual([true, true, true, true]);
+  await pass(page, 3_000);
+  await expect(claimScreen(page).locator('canvas')).toHaveCount(0);
+  await claimScreen(page).getByRole('button', { name: 'View details' }).click();
+  await expect(claimScreen(page).getByText('Safaricom')).toBeVisible();
+  await expect(claimScreen(page).getByText('0712 345 678')).toBeVisible();
+  await claimScreen(page).getByRole('button', { name: 'Hide details' }).click();
+  await expect(claimScreen(page).getByText('Safaricom')).toHaveCount(0);
+  await claimScreen(page).getByRole('button', { name: 'Done' }).click();
+  await expect(claimScreen(page)).toHaveCount(0);
+
+  await pass(page, 19_000);
   await expect(trivia(page)).toHaveCount(0);
-  await expect(page.getByText('Your 1GB of data is on its way to your phone number')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'))).toBe('0');
+  await pass(page, 1_000);
+  await expect(trivia(page)).toBeVisible();
 });
 
-test('a failed claim keeps the reward', async ({ page }) => {
-  await setProgress(page, 4);
-  await open(page, '/?state=save-error');
-  await toQuestion(page);
-  await option(page, 'A musician').click();
-  await submit(page).click();
-  await claim(page).click();
+test('only Kenyan mobile numbers are accepted', async ({ page }) => {
+  await toClaim(page);
+  await network(page, 'Airtel').check();
+  for (const wrong of ['08023456789', '0812345678', '071234567', '+234 802 345 6789', 'abc']) {
+    await phone(page).fill(wrong);
+    await phone(page).blur();
+    await expect(claimScreen(page).getByRole('alert')).toHaveText(/Kenyan mobile number/);
+    await expect(proceed(page)).toBeDisabled();
+  }
+  for (const right of ['0712345678', '0110 345 678', '254712345678', '+254-712-345678', '712345678']) {
+    await phone(page).fill(right);
+    await phone(page).blur();
+    await expect(claimScreen(page).getByRole('alert')).toHaveCount(0);
+    await expect(proceed(page)).toBeEnabled();
+  }
+});
+
+test('a failed claim, or closing it, keeps the reward', async ({ page }) => {
+  await toClaim(page, '/?state=save-error');
+  await network(page, 'Telkom').check();
+  await phone(page).fill('0772345678');
+  await phone(page).press('Enter');
   await pass(page, 400);
-  await pass(page, 300);
-  await expect(trivia(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('tribe:v1:trivia-progress'))).toBe('4');
+  await expect(claimScreen(page).getByRole('alert')).toHaveText(/still yours/);
+  await expect(phone(page)).toHaveValue('0772345678');
+  await expect(proceed(page)).toBeEnabled();
+  await claimScreen(page).getByRole('button', { name: 'Close' }).click();
+  await expect(claimScreen(page)).toHaveCount(0);
+  expect(await saved(page)).toBe('4');
 });
 
 test('Escape closes it, keeps what was typed and returns focus', async ({ page }) => {
@@ -366,5 +435,22 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
     await submit(page).click();
     await fits(trivia(page).getByRole('heading'), claim(page), close(page));
     await shot('6-wrong-full');
+
+    await pass(page, 1_000);
+    await claim(page).click();
+    await pass(page, 300);
+    await network(page, 'Safaricom').check();
+    await phone(page).fill('0712345678');
+    await expect(proceed(page)).toBeEnabled();
+    expect(await claimScreen(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    await shot('7-claim');
+    await proceed(page).click();
+    await pass(page, 400);
+    await fits(claimScreen(page).getByRole('button', { name: 'Done' }));
+    await shot('8a-burst');
+    await pass(page, 4_000);
+    await shot('8-claimed');
+    await claimScreen(page).getByRole('button', { name: 'View details' }).click();
+    await shot('9-details');
   });
 }

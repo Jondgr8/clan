@@ -184,6 +184,7 @@ for (const [width, height] of [[320, 568], [402, 874], [768, 1024], [1440, 900],
     await fits();
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(title(page, 'Request submitted')).toBeVisible();
+    if (process.env.SHOTS) await page.waitForTimeout(4_000); // The popper goes off
     await shot('6');
     await fits();
     await page.getByRole('button', { name: 'Done' }).click();

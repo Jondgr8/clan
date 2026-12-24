@@ -41,6 +41,7 @@ across screens, pauses in a background tab, and waits if another dialog is open.
 - Questions: `questions.ts`. Reward: `STEPS_TO_REWARD` correct answers fill the bar (`triviaService.ts`).
 - Time to answer: `ANSWER_SECONDS` in `Trivia.tsx`. When it runs out, whatever is selected is submitted.
 - After Submit, the answers are marked for a second (`MARKED_MS`) and the result follows by itself. Confetti plays for correct answers only.
+- Claiming: `features/claim`. A full bar opens it, and the bar empties only once the data is sent. Networks and phone number rules for Kenya are in `kenya.ts`.
 - Points per correct answer: `POINTS_PER_CORRECT_ANSWER` in `triviaService.ts`.
 - `HangingChest.tsx` (rope) and `OpenChest.tsx` (paper) draw on a canvas with `scene.ts`. Reduced motion skips both, and the confetti.
 

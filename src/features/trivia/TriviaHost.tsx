@@ -6,8 +6,9 @@ import emblemsLarge from '@/assets/trivia/emblems-large.svg';
 import emblems from '@/assets/trivia/emblems.svg';
 import hook from '@/assets/trivia/hook.svg';
 import rope from '@/assets/trivia/rope.webp';
+import { ClaimReward } from '@/features/claim/ClaimReward';
 import { Trivia } from './Trivia';
-import { advanceQuestion } from './triviaService';
+import { advanceQuestion, claimReward, megabytes, REWARD_MB } from './triviaService';
 import { useRecurringTrigger } from './useRecurringTrigger';
 
 export const TRIVIA_INTERVAL = 20_000;
@@ -17,11 +18,11 @@ const anotherDialogIsOpen = () => document.querySelector('dialog[open]') !== nul
 /**
  * Owns the one Trivia timer and the one Trivia. It sits in the root route, so moving between
  * screens neither restarts the countdown nor closes a question. The countdown runs only while
- * Trivia is closed, so there is never a second one waiting behind the first.
+ * Trivia and the claim screens are closed, so there is never a second one waiting behind the first.
  */
 export function TriviaHost() {
-  const [open, setOpen] = useState(false);
-  useRecurringTrigger(TRIVIA_INTERVAL, !open, () => setOpen(true), anotherDialogIsOpen);
+  const [open, setOpen] = useState<'trivia' | 'claim' | null>(null);
+  useRecurringTrigger(TRIVIA_INTERVAL, open === null, () => setOpen('trivia'), anotherDialogIsOpen);
 
   // Fetched ahead, so the chest and card never pop in half drawn.
   useEffect(() => {
@@ -29,12 +30,15 @@ export function TriviaHost() {
     void document.fonts.load("800 20px 'Baloo 2 Variable'");
   }, []);
 
-  if (!open) return null;
+  if (open === null) return null;
+  if (open === 'claim') {
+    return <ClaimReward amount={megabytes(REWARD_MB)} onSend={claimReward} onClose={() => setOpen(null)} />;
+  }
   return (
     <Trivia
-      onClose={() => {
+      onClose={(claiming) => {
         advanceQuestion();
-        setOpen(false);
+        setOpen(claiming ? 'claim' : null);
       }}
     />
   );

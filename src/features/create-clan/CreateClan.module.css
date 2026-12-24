@@ -2,16 +2,15 @@
 .success {
   --edge: max(var(--gutter), calc((100% - 362 * var(--u)) / 2));
   min-height: 100dvh;
-  padding-top: var(--safe-top);
   background-color: var(--color-surface);
 }
 
 .screen {
+  padding-top: var(--safe-top);
   padding-bottom: calc(var(--safe-bottom) + 40 * var(--u));
 }
 
-.screen h1:focus,
-.success h1:focus {
+.screen h1:focus {
   outline: none;
 }
 
@@ -695,69 +694,6 @@ textarea.input {
   border-radius: calc(16 * var(--u));
   background: var(--color-ink);
   object-fit: cover;
-}
-
-/* Submitted, Figma 22718:62441 */
-
-.success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-inline: var(--gutter);
-  padding-top: calc(var(--safe-top) + 120 * var(--u));
-  background-position: center calc(var(--safe-top) + 14 * var(--u));
-  background-size: calc(375 * var(--u)) calc(225 * var(--u));
-  background-repeat: no-repeat;
-  text-align: center;
-}
-
-.tick {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: calc(120 * var(--u));
-  height: calc(120 * var(--u));
-  border: calc(1.5 * var(--u)) solid var(--color-green-25);
-  border-radius: 50%;
-  background: var(--color-green-25);
-  box-shadow: 0 calc(57 * var(--u)) calc(77 * var(--u)) #00000008, inset 0 calc(-13 * var(--u)) calc(18 * var(--u)) #ffffff;
-}
-
-.tick img {
-  width: calc(60 * var(--u));
-  height: calc(60 * var(--u));
-}
-
-.success h1 {
-  margin-top: calc(24 * var(--u));
-  font-size: calc(20 * var(--u));
-  font-weight: 700;
-  line-height: calc(28 * var(--u));
-  letter-spacing: -0.02em;
-}
-
-.success p {
-  max-width: calc(300 * var(--u));
-  margin-top: calc(8 * var(--u));
-  overflow-wrap: anywhere;
-  color: var(--color-ink-muted);
-  font-size: calc(14 * var(--u));
-  font-weight: 400;
-  line-height: calc(20 * var(--u));
-}
-
-.done {
-  position: sticky;
-  bottom: 0;
-  width: 100%;
-  max-width: calc(362 * var(--u));
-  margin-top: auto;
-  padding: calc(20 * var(--u)) calc(20 * var(--u)) max(calc(24 * var(--u)), calc(var(--safe-bottom) + 6 * var(--u)));
-  background: var(--color-surface);
-}
-
-.done button {
-  width: 100%;
 }
 
 @media (max-width: 379px) {

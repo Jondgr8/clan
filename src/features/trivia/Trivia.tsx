@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import closeIcon from '@/assets/trivia/close.svg';
 import emblemsLarge from '@/assets/trivia/emblems-large.svg';
 import emblems from '@/assets/trivia/emblems.svg';
-import { useToast } from '@/components/Toast';
 import { prefersReducedMotion } from '@/lib/motion';
 import { Confetti } from './Confetti';
 import { GameButton } from './GameButton';
 import { HangingChest } from './HangingChest';
 import { OpenChest, PAPER_LANDS } from './OpenChest';
 import {
-  claimReward,
   currentQuestion,
+  megabytes,
   REWARD_MB,
   STEPS_TO_REWARD,
   submitAnswer,
@@ -40,9 +39,8 @@ const AUTOMATIC_STEPS: Partial<Record<Phase, { next: Phase; after: number }>> = 
   marked: { next: 'result', after: MARKED_MS },
 };
 
-/** Mount to open. `onClose` fires once the exit transition has finished. */
-export function Trivia({ onClose }: { onClose: () => void }) {
-  const showToast = useToast();
+/** Mount to open. `onClose` fires once the exit transition has finished, and says if the reward is being claimed. */
+export function Trivia({ onClose }: { onClose: (claiming: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [question] = useState(currentQuestion);
   const [phase, setPhase] = useState<Phase>('closed-chest');
@@ -73,9 +71,9 @@ export function Trivia({ onClose }: { onClose: () => void }) {
   });
   useEffect(() => {
     if (!leaving) return;
-    const timer = setTimeout(() => latestOnClose.current(), EXIT_MS);
+    const timer = setTimeout(() => latestOnClose.current(claiming), EXIT_MS);
     return () => clearTimeout(timer);
-  }, [leaving]);
+  }, [leaving, claiming]);
 
   const submit = () => {
     if (phase !== 'question' || leaving) return;
@@ -83,18 +81,7 @@ export function Trivia({ onClose }: { onClose: () => void }) {
     setPhase('marked');
   };
 
-  const claim = useCallback(async () => {
-    try {
-      await claimReward();
-      showToast('Your 1GB of data is on its way to your phone number');
-    } catch {
-      showToast("Couldn't send your 1GB. It's still yours", { label: 'Try again', onSelect: () => void claim() });
-    }
-  }, [showToast]);
-
-  const dismiss = () => {
-    if (!claiming) setLeaving(true);
-  };
+  const dismiss = () => setLeaving(true);
 
   return (
     <dialog
@@ -120,10 +107,8 @@ export function Trivia({ onClose }: { onClose: () => void }) {
               <Result
                 key="result"
                 result={result}
-                claiming={claiming}
-                onClaim={async () => {
+                onClaim={() => {
                   setClaiming(true);
-                  await claim();
                   setLeaving(true);
                 }}
               />
@@ -196,11 +181,10 @@ function Mark({ correct }: { correct: boolean }) {
 
 interface ResultProps {
   result: AnswerResult;
-  claiming: boolean;
   onClaim: () => void;
 }
 
-function Result({ result, claiming, onClaim }: ResultProps) {
+function Result({ result, onClaim }: ResultProps) {
   const { correct, points, previous, progress } = result;
   const percent = useCountUp((previous / STEPS_TO_REWARD) * 100, (progress / STEPS_TO_REWARD) * 100, 550, 800);
   // Lights up as the bar fills, not before
@@ -227,7 +211,7 @@ function Result({ result, claiming, onClaim }: ResultProps) {
       <div className={styles.reward}>
         <RewardBar percent={percent} target={(progress / STEPS_TO_REWARD) * 100} />
         <div className={full ? styles.ready : undefined}>
-          <GameButton disabled={!full || claiming} aria-busy={claiming} onClick={onClaim}>
+          <GameButton disabled={!full} onClick={onClaim}>
             Claim reward
           </GameButton>
         </div>
@@ -296,8 +280,6 @@ function Countdown({ seconds, paused, onEnd }: { seconds: number; paused: boolea
     </div>
   );
 }
-
-const megabytes = (mb: number) => (mb >= 1000 ? `${mb / 1000}GB` : `${mb}MB`);
 
 /** `percent` moves towards `target`. Assistive technology is only told the target. */
 function RewardBar({ percent, target }: { percent: number; target: number }) {

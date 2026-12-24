@@ -1,0 +1,266 @@
+/* Figma 21346:145440 and 21353:145761: full screens, with a 362pt column from tablet up */
+.claim {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  animation: arrive 0.32s var(--ease-out);
+}
+
+.form {
+  max-width: calc(362 * var(--u) + 2 * var(--gutter));
+  min-height: 100%;
+  margin-inline: auto;
+  padding-inline: calc(var(--safe-left) + var(--gutter)) calc(var(--safe-right) + var(--gutter));
+}
+
+.form header {
+  text-align: center;
+}
+
+.form h2 {
+  outline: none;
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  line-height: calc(32 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.form header p {
+  margin-top: calc(4 * var(--u));
+  color: var(--color-ink-muted);
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  line-height: calc(24 * var(--u));
+}
+
+/* --- Form --- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--safe-bottom) + 24 * var(--u));
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-32 * var(--u));
+  padding-block: calc(16 * var(--u));
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  border-radius: 50%;
+  background: var(--color-fill-soft);
+}
+
+.close img {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+}
+
+.fields {
+  display: grid;
+  gap: calc(16 * var(--u));
+}
+
+.fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields legend,
+.fields label[for] {
+  display: block;
+  margin-bottom: calc(8 * var(--u));
+  padding: 0;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: calc(16 * var(--u));
+  letter-spacing: -0.006em;
+}
+
+.providers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(6 * var(--u));
+}
+
+.provider {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(58 * var(--u));
+  border: 1px solid var(--color-line-soft);
+  border-radius: 999px;
+  /* Shrinks on the narrowest phones, so "Safaricom" keeps clear of the edge */
+  font-size: min(calc(13 * var(--u)), 3.45vw);
+  line-height: calc(16 * var(--u));
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+
+.provider:active {
+  transform: scale(0.97);
+}
+
+.provider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.provider:has(:checked) {
+  border-color: var(--color-brand);
+  background: #f1f6fd; /* blue/25 */
+}
+
+.provider:has(:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  height: calc(50 * var(--u));
+  padding-right: calc(16 * var(--u));
+  border: 1px solid var(--color-line-soft);
+  border-radius: 999px;
+  transition: border-color 0.2s;
+}
+
+.phone:focus-within {
+  border-color: var(--color-brand);
+}
+
+.phone[data-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* 16px at least, or iOS zooms in on focus */
+.phone input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 calc(8 * var(--u)) 0 calc(16 * var(--u));
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: max(16px, calc(14 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.006em;
+}
+
+.phone input::placeholder {
+  color: var(--color-dot);
+  font-size: calc(14 * var(--u));
+  opacity: 1;
+}
+
+.phone img {
+  display: block;
+  width: calc(18.13 * var(--u));
+  height: calc(18.13 * var(--u));
+}
+
+/* 44px touch target around the 20pt icon */
+.phone button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(9 * var(--u) - 22px);
+}
+
+.error {
+  margin-top: calc(8 * var(--u));
+  color: var(--color-danger);
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  line-height: calc(18 * var(--u));
+}
+
+.submit {
+  width: 100%;
+}
+
+.submit:disabled {
+  opacity: 0.4;
+}
+
+.error + .submit {
+  margin-top: calc(12 * var(--u));
+}
+
+/* --- Claimed --- */
+
+.amount {
+  margin-top: calc(24 * var(--u));
+  padding: calc(12 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #f5f5f5;
+  box-shadow: 0 1px 2px #1018280a;
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+  line-height: calc(18 * var(--u));
+  letter-spacing: -0.02em;
+}
+
+.details {
+  display: grid;
+  gap: calc(12 * var(--u));
+  width: 100%;
+  margin-top: calc(24 * var(--u));
+  padding: calc(16 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #f5f5f5;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18 * var(--u));
+  animation: arrive 0.24s var(--ease-out);
+}
+
+.details div {
+  display: flex;
+  gap: calc(16 * var(--u));
+  justify-content: space-between;
+}
+
+.details dt {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+.details dd {
+  text-align: right;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(16 * var(--u)));
+  }
+}

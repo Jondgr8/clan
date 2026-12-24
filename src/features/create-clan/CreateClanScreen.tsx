@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate, useParams } from 'react-router';
-import glow from '@/assets/clans/success-glow.png';
 import caretLeft from '@/assets/icons/caret-left.svg';
-import success from '@/assets/icons/success.svg';
 import { useGoBack } from '@/components/BackButton';
 import { Button } from '@/components/Button';
 import { LoadError } from '@/components/LoadError';
+import { Success } from '@/components/Success';
 import { useToast } from '@/components/Toast';
 import { useClans } from '@/features/clan/ClansProvider';
 import { useTribes } from '@/features/tribe/TribesProvider';
@@ -90,17 +89,16 @@ function CreateClan({ tribe }: { tribe: Tribe }) {
 
   if (submitted) {
     return (
-      <main ref={main} className={styles.success} style={{ backgroundImage: `url("${glow}")` }}>
-        <span className={styles.tick}>
-          <img src={success} alt="" />
-        </span>
-        <h1 tabIndex={-1}>Request submitted</h1>
-        <p>Your request to create {submitted} is pending approval from the Admin.</p>
-        <div className={styles.done}>
-          <Button variant="primary" large onClick={() => navigate(`/tribes/${tribe.id}?tab=mine`, { replace: true })}>
-            Done
-          </Button>
-        </div>
+      <main className={styles.success}>
+        <Success
+          title="Request submitted"
+          message={`Your request to create ${submitted} is pending approval from the Admin.`}
+          actions={
+            <Button variant="primary" onClick={() => navigate(`/tribes/${tribe.id}?tab=mine`, { replace: true })}>
+              Done
+            </Button>
+          }
+        />
       </main>
     );
   }
